@@ -1,0 +1,509 @@
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e7eee8;
+  --muted: #a9b6ad;
+  --line: #39463e;
+  --sage: #2d3a30;
+  --peach: #3d2f27;
+  --canvas: #151a17;
+  --surface: #1d2420;
+  --surface-raised: #252d28;
+  --surface-soft: #202823;
+  --surface-muted: #2a342d;
+  --accent: #b8d7bd;
+  --accent-strong: #d1e4d3;
+  --accent-soft: #2b3b30;
+  --accent-border: #506650;
+  --success-bg: #263b2c;
+  --success-text: #b9d8b8;
+  --warning-bg: #403526;
+  --warning-text: #e4c99c;
+  --danger-bg: #412c28;
+  --danger-text: #edb4a3;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .app-shell {
+  background-color: var(--canvas);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .mobile-brand,
+html[data-theme="dark"] .mobile-nav {
+  background-color: var(--surface);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .nav-item,
+html[data-theme="dark"] .mobile-nav button {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .nav-item:hover,
+html[data-theme="dark"] .mobile-nav button:hover {
+  background-color: var(--surface-muted);
+}
+
+html[data-theme="dark"] .nav-item.active,
+html[data-theme="dark"] .mobile-nav button.active {
+  background-color: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+html[data-theme="dark"] .sidebar-bottom p,
+html[data-theme="dark"] .brand svg,
+html[data-theme="dark"] .text-link,
+html[data-theme="dark"] .back-link,
+html[data-theme="dark"] .word-source a,
+html[data-theme="dark"] .import-panel a,
+html[data-theme="dark"] .voice-connection-actions a,
+html[data-theme="dark"] .voice-preview-error a {
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .avatar,
+html[data-theme="dark"] .avatar:hover,
+html[data-theme="dark"] .sound-button,
+html[data-theme="dark"] .sound-button:hover,
+html[data-theme="dark"] .level-marker,
+html[data-theme="dark"] .daily-heading-icon,
+html[data-theme="dark"] .question-leaf,
+html[data-theme="dark"] .completion-icon,
+html[data-theme="dark"] .verb-practice-icon,
+html[data-theme="dark"] .grammar-topics > button[aria-pressed="true"] {
+  background-color: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+html[data-theme="dark"] .hero {
+  background-color: #2b382d;
+  background-blend-mode: multiply;
+}
+
+html[data-theme="dark"] .hero-copy,
+html[data-theme="dark"] .hero-copy > p,
+html[data-theme="dark"] .hero-source,
+html[data-theme="dark"] .welcome > p,
+html[data-theme="dark"] .action-panel p,
+html[data-theme="dark"] .action-bottom > span,
+html[data-theme="dark"] .word-meaning,
+html[data-theme="dark"] .word-detail p,
+html[data-theme="dark"] .words-review-next p,
+html[data-theme="dark"] .app-footer,
+html[data-theme="dark"] .page-title p,
+html[data-theme="dark"] .small-label,
+html[data-theme="dark"] .current-lesson p,
+html[data-theme="dark"] .level-row p,
+html[data-theme="dark"] .sentence-question > span,
+html[data-theme="dark"] .source-note,
+html[data-theme="dark"] .practice-meta,
+html[data-theme="dark"] .word-status,
+html[data-theme="dark"] .collection-meta,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .setting-row p,
+html[data-theme="dark"] .local-data-summary,
+html[data-theme="dark"] .chat-header > div > span,
+html[data-theme="dark"] .text-chat-status,
+html[data-theme="dark"] .text-chat-new,
+html[data-theme="dark"] .chat-actions span,
+html[data-theme="dark"] .message-byline,
+html[data-theme="dark"] .message-translation,
+html[data-theme="dark"] .message-listen,
+html[data-theme="dark"] .composer-note,
+html[data-theme="dark"] .context-panel > p,
+html[data-theme="dark"] .context-words button > span:last-child,
+html[data-theme="dark"] .word-source-details,
+html[data-theme="dark"] .collection-picker p,
+html[data-theme="dark"] .import-panel p,
+html[data-theme="dark"] .storage-warning p,
+html[data-theme="dark"] .sonnet-form input::placeholder,
+html[data-theme="dark"] .voice-connection-form input::placeholder,
+html[data-theme="dark"] .capture-help,
+html[data-theme="dark"] .capture-privacy,
+html[data-theme="dark"] .capture-intro p,
+html[data-theme="dark"] .live-disclosure,
+html[data-theme="dark"] .live-small,
+html[data-theme="dark"] .live-review-wait,
+html[data-theme="dark"] .live-transcript summary span,
+html[data-theme="dark"] .live-transcript-speaker {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .daily-heading p,
+html[data-theme="dark"] .daily-intro > p,
+html[data-theme="dark"] .daily-small-note,
+html[data-theme="dark"] .daily-round-meta,
+html[data-theme="dark"] .daily-task-cue,
+html[data-theme="dark"] .daily-answer-label,
+html[data-theme="dark"] .daily-speaking > p,
+html[data-theme="dark"] .daily-footer > span,
+html[data-theme="dark"] .book2-intro p,
+html[data-theme="dark"] .book2-start > p,
+html[data-theme="dark"] .book2-topic-choice,
+html[data-theme="dark"] .verbs-facts,
+html[data-theme="dark"] .verbs-intro > p,
+html[data-theme="dark"] .verb-person,
+html[data-theme="dark"] .verb-example p,
+html[data-theme="dark"] .pronoun-intro > p,
+html[data-theme="dark"] .pronoun-group > div > p,
+html[data-theme="dark"] .pronoun-learn-footer p,
+html[data-theme="dark"] .verb-practice-start p,
+html[data-theme="dark"] .verb-session-complete > p,
+html[data-theme="dark"] .verb-practice-meta,
+html[data-theme="dark"] .verb-answer-card > p,
+html[data-theme="dark"] .verb-answer-card > label,
+html[data-theme="dark"] .verb-answer-feedback p,
+html[data-theme="dark"] .voice-connection-heading p,
+html[data-theme="dark"] .voice-connection-help,
+html[data-theme="dark"] .voice-connection-models,
+html[data-theme="dark"] .anam-heading p,
+html[data-theme="dark"] .anam-help,
+html[data-theme="dark"] .anam-advanced summary,
+html[data-theme="dark"] .anam-image-review > div > p {
+  color: var(--muted);
+}
+
+html[data-theme="dark"]
+  :is(
+    .current-lesson,
+    .action-panel,
+    .word-tile,
+    .learning-panel,
+    .level-row.selected,
+    .quiet-note,
+    .answer-options button,
+    .daily-practice,
+    .daily-task,
+    .daily-pronoun-options button,
+    .flashcard,
+    .add-word-form,
+    .filter-tabs,
+    .filter-tabs button[aria-pressed="true"],
+    .chat-panel,
+    .conversation-archive,
+    .message,
+    .prompt-suggestions button,
+    .composer,
+    .context-panel.open,
+    .context-panel textarea,
+    .level-buttons button,
+    .reset-confirm,
+    .toast,
+    .collection-picker,
+    .import-panel,
+    .storage-warning,
+    .collection-picker select,
+    .vocabulary-capture,
+    .capture-modes,
+    .capture-modes button[aria-pressed="true"],
+    .capture-field input:not([type="file"]),
+    .capture-notes textarea,
+    .capture-photo-preview,
+    .capture-error,
+    .words-import-destination select,
+    .words-suggestion-preview,
+    .words-review-next,
+    .voice-connection-form input,
+    .sonnet-form input,
+    .verb-tense-card,
+    .verb-table-scroll,
+    .verb-table caption,
+    .verb-table tbody th,
+    .verb-practice-start,
+    .verb-session-complete,
+    .verb-answer-card,
+    .verb-answer-card input,
+    .verb-answer-feedback,
+    .grammar-topics > button,
+    .pronoun-group,
+    .pronoun-reference-list article,
+    .pronoun-options button,
+    .grammar-home-link,
+    .book2-options button,
+    .live-after,
+    .live-recent,
+    .live-transcript,
+    .live-portrait-empty,
+    .anam-connection
+      input:not([type="radio"]):not([type="checkbox"]):not([type="file"])
+  ) {
+  background-color: var(--surface);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .action-panel.peach,
+html[data-theme="dark"] .verb-tense-card.imperative,
+html[data-theme="dark"] .pronoun-group:nth-child(3) {
+  background-color: #302820;
+}
+
+html[data-theme="dark"] .verb-tense-card.present,
+html[data-theme="dark"] .pronoun-group:nth-child(2) {
+  background-color: #222a24;
+}
+
+html[data-theme="dark"] .hero-source > span,
+html[data-theme="dark"] .progress-track,
+html[data-theme="dark"] .daily-steps li > span,
+html[data-theme="dark"] .lesson-stepper > div > span,
+html[data-theme="dark"] .daily-pronoun-options button[aria-pressed="true"],
+html[data-theme="dark"] .daily-pronoun-options button.correct,
+html[data-theme="dark"] .answer-options button.correct,
+html[data-theme="dark"] .pronoun-options button.chosen,
+html[data-theme="dark"] .pronoun-options button.correct,
+html[data-theme="dark"] .level-buttons button[aria-pressed="true"],
+html[data-theme="dark"] .grammar-topics > button[aria-pressed="true"],
+html[data-theme="dark"] .anam-avatar-option.is-selected,
+html[data-theme="dark"] .capture-modes button[aria-pressed="true"],
+html[data-theme="dark"] .filter-tabs button[aria-pressed="true"] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+html[data-theme="dark"] .progress-track > span {
+  background-color: var(--accent);
+}
+
+html[data-theme="dark"] .daily-steps .current,
+html[data-theme="dark"] .blank,
+html[data-theme="dark"] .feedback.success,
+html[data-theme="dark"] .daily-feedback.correct,
+html[data-theme="dark"] .verb-answer-feedback.correct,
+html[data-theme="dark"] .sonnet-status.connected,
+html[data-theme="dark"] .voice-connection-status.connected,
+html[data-theme="dark"] .voice-connection-success,
+html[data-theme="dark"] .anam-status,
+html[data-theme="dark"] .anam-success {
+  color: var(--success-text);
+}
+
+html[data-theme="dark"] .daily-feedback.correct,
+html[data-theme="dark"] .feedback.success,
+html[data-theme="dark"] .verb-answer-feedback.correct,
+html[data-theme="dark"] .sonnet-status.connected,
+html[data-theme="dark"] .voice-connection-status.connected,
+html[data-theme="dark"] .chat-mode.live {
+  background-color: var(--success-bg);
+}
+
+html[data-theme="dark"] .feedback,
+html[data-theme="dark"] .daily-feedback,
+html[data-theme="dark"] .verb-answer-feedback,
+html[data-theme="dark"] .voice-connection-status,
+html[data-theme="dark"] .sonnet-status,
+html[data-theme="dark"] .chat-mode,
+html[data-theme="dark"] .archive-warning,
+html[data-theme="dark"] .storage-warning,
+html[data-theme="dark"] .voice-connection-error,
+html[data-theme="dark"] .capture-error,
+html[data-theme="dark"] .anam-error {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+html[data-theme="dark"] .chat-error,
+html[data-theme="dark"] .anam-error {
+  color: var(--danger-text);
+}
+
+html[data-theme="dark"] .chat-mode.live {
+  color: var(--success-text);
+}
+
+html[data-theme="dark"] .answer-options button.chosen,
+html[data-theme="dark"] .book2-options button.chosen,
+html[data-theme="dark"] .pronoun-options button.chosen {
+  background-color: #3c3429;
+  border-color: #87724f;
+}
+
+html[data-theme="dark"] .button.secondary {
+  color: var(--ink);
+  border-color: var(--accent-border);
+}
+
+html[data-theme="dark"] .button.secondary:hover,
+html[data-theme="dark"] .context-words button:hover,
+html[data-theme="dark"] .prompt-suggestions button:hover,
+html[data-theme="dark"] .filter-tabs button:hover,
+html[data-theme="dark"] .level-buttons button:hover {
+  background-color: var(--surface-muted);
+}
+
+html[data-theme="dark"] :is(input, textarea, select) {
+  background-color: var(--surface-raised);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .search-field input,
+html[data-theme="dark"] .composer textarea {
+  background-color: transparent;
+}
+
+html[data-theme="dark"] .search-field,
+html[data-theme="dark"] .composer,
+html[data-theme="dark"] .context-panel textarea,
+html[data-theme="dark"] .capture-field input:not([type="file"]),
+html[data-theme="dark"] .capture-notes textarea,
+html[data-theme="dark"] .sonnet-form input,
+html[data-theme="dark"] .voice-connection-form input,
+html[data-theme="dark"]
+  .anam-connection
+  input:not([type="radio"]):not([type="checkbox"]):not([type="file"]) {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .search-field,
+html[data-theme="dark"] .composer {
+  background-color: var(--surface-raised);
+}
+
+html[data-theme="dark"] .search-field,
+html[data-theme="dark"] .collection-picker label,
+html[data-theme="dark"] .context-panel textarea,
+html[data-theme="dark"] .context-words button,
+html[data-theme="dark"] .verb-example,
+html[data-theme="dark"] .verb-table th,
+html[data-theme="dark"] .verb-table td,
+html[data-theme="dark"] .import-preview,
+html[data-theme="dark"] .anam-options,
+html[data-theme="dark"] .chat-header,
+html[data-theme="dark"] .text-chat-toolbar,
+html[data-theme="dark"] .message-translation,
+html[data-theme="dark"] .setting-row,
+html[data-theme="dark"] .daily-steps,
+html[data-theme="dark"] .daily-recap > div,
+html[data-theme="dark"] .live-transcript,
+html[data-theme="dark"] .live-transcript li + li {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .word-tile,
+html[data-theme="dark"] .learning-panel,
+html[data-theme="dark"] .daily-practice,
+html[data-theme="dark"] .daily-task,
+html[data-theme="dark"] .flashcard,
+html[data-theme="dark"] .chat-panel,
+html[data-theme="dark"] .conversation-archive,
+html[data-theme="dark"] .vocabulary-capture,
+html[data-theme="dark"] .verb-tense-card,
+html[data-theme="dark"] .verb-table-scroll,
+html[data-theme="dark"] .verb-practice-start,
+html[data-theme="dark"] .verb-session-complete,
+html[data-theme="dark"] .verb-answer-card,
+html[data-theme="dark"] .grammar-home-link,
+html[data-theme="dark"] .collection-picker,
+html[data-theme="dark"] .import-panel,
+html[data-theme="dark"] .storage-warning {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .message {
+  background-color: #26352b;
+}
+
+html[data-theme="dark"] .message.user {
+  background-color: #3b3027;
+}
+
+html[data-theme="dark"] .message-content,
+html[data-theme="dark"] .verb-usage-notes,
+html[data-theme="dark"] .capture-field,
+html[data-theme="dark"] .setting-row h3,
+html[data-theme="dark"] .context-heading h3,
+html[data-theme="dark"] .context-panel h4,
+html[data-theme="dark"] .collection-picker label,
+html[data-theme="dark"] .live-timer,
+html[data-theme="dark"] .live-phase,
+html[data-theme="dark"] .live-caption p,
+html[data-theme="dark"] .live-transcript p {
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .switch {
+  background-color: #414d43;
+}
+
+html[data-theme="dark"] .switch.on {
+  background-color: #66866a;
+}
+
+html[data-theme="dark"] .switch span {
+  background-color: #f1f4ee;
+}
+
+html[data-theme="dark"] .toast {
+  background-color: var(--surface-raised);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .context-panel.open {
+  background-color: var(--surface);
+}
+
+html[data-theme="dark"] .words-review-next {
+  background-color: var(--accent-soft);
+}
+
+html[data-theme="dark"] .text-chat-page .context-panel {
+  background-color: var(--surface-soft);
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .text-chat-page .context-heading {
+  background-color: var(--surface-soft);
+}
+
+html[data-theme="dark"] .text-chat-page .context-panel textarea,
+html[data-theme="dark"] .text-chat-page .context-panel select {
+  background-color: var(--surface-raised);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] .mobile-nav {
+  background-color: rgb(29 36 32 / 94%);
+}
+
+html[data-theme="dark"] .live-screen {
+  --live-ink: #e7eee8;
+  --live-paper: #151a17;
+  --live-clay: #9f583f;
+}
+
+html[data-theme="dark"] .live-portrait-arch {
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #44382e 0,
+    #302b25 57%,
+    transparent 72%
+  );
+}
+
+html[data-theme="dark"] .live-portrait figcaption {
+  color: var(--ink);
+  background: rgb(21 26 23 / 86%);
+}
+
+html[data-theme="dark"] .live-control-circle.is-selected {
+  background-color: #354238;
+}
+
+html[data-theme="dark"] .live-screen button:focus-visible,
+html[data-theme="dark"] .live-screen summary:focus-visible,
+html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] a:focus-visible {
+  outline-color: #a3cda7;
+}
+
+html[data-theme="dark"] .skip-link {
+  background-color: var(--surface-raised);
+  color: var(--ink);
+}

@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+} from "react";
 import { Icon } from "./icons.jsx";
 import { defaults, loadStateResult, recoverState } from "./storage.js";
 import { persistStateIfCurrent, readStorageEvent } from "./storage-sync.js";
@@ -60,6 +66,14 @@ export function App() {
     revision: 0,
   });
   const dataRevision = storageSync.current.revision;
+  useLayoutEffect(() => {
+    const theme = data.preferences.darkMode ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#151a17" : "#faf9f6");
+  }, [data.preferences.darkMode]);
   const adoptSavedState = useCallback((result) => {
     storageSync.current = {
       raw: result.raw,

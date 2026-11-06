@@ -100,7 +100,8 @@ function validCommon(saved, partial = false) {
           (key) =>
             (partial && value[key] === undefined) ||
             typeof value[key] === "boolean",
-        ),
+        ) &&
+        (value.darkMode === undefined || typeof value.darkMode === "boolean"),
     ) &&
     check(
       "lessonStep",
@@ -128,7 +129,12 @@ export const defaults = () => {
     importRuns: [],
     notes: initialNotes,
     level: "A1",
-    preferences: { vowels: true, translations: true, audio: false },
+    preferences: {
+      vowels: true,
+      translations: true,
+      audio: false,
+      darkMode: false,
+    },
     lessonStep: 0,
     lessonComplete: false,
     reviews: 0,
@@ -146,6 +152,7 @@ function commonState(saved, fallback) {
       vowels: saved.preferences?.vowels !== false,
       translations: saved.preferences?.translations !== false,
       audio: saved.preferences?.audio === true,
+      darkMode: saved.preferences?.darkMode === true,
     },
     lessonStep: Number.isInteger(saved.lessonStep)
       ? Math.max(0, Math.min(2, saved.lessonStep))

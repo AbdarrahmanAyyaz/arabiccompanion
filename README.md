@@ -53,7 +53,7 @@ For server configuration, use `ANAM_API_KEY`, `ANAM_AVATAR_ID`, and `ANAM_AVATAR
 
 ## Included
 
-- A Practice landing page, guided daily practice, word recall, conversation, searchable vocabulary, and preferences. Legacy Home and Journey links return to Practice.
+- A Practice landing page, guided daily practice, word recall, conversation, searchable vocabulary, and preferences, including persistent dark mode. Legacy Home and Journey links return to Practice.
 - An original companion, Noor, with a separate animated live-conversation screen and reduced-motion support.
 - Twelve AI-reviewed starter entries adapted from learning notes, with lemmas, forms, usage notes, and per-entry sources. AI review is distinguished from human verification.
 - Daily practice adapts a pronoun/past/present/command round to actual practice results, persists progress, and prepares a speaking prompt using the forms just checked. Word review is separate at `#review`.

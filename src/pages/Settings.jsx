@@ -31,6 +31,24 @@ export function Settings({
         title="Make yourself comfortable."
         description="A few small preferences to make Arabic feel more like you."
       />
+      <section className="settings-section appearance-settings">
+        <h2>Appearance</h2>
+        <div className="setting-row">
+          <div>
+            <h3>Dark mode</h3>
+            <p>Use a soft, low-light palette for evening study.</p>
+          </div>
+          <button
+            role="switch"
+            aria-checked={prefs.darkMode}
+            aria-label="Dark mode"
+            className={`switch ${prefs.darkMode ? "on" : ""}`}
+            onClick={() => toggle("darkMode")}
+          >
+            <span />
+          </button>
+        </div>
+      </section>
       <SonnetConnection health={health} checkConnection={checkConnection} />
       <GeminiVoiceConnection
         health={voiceHealth}
