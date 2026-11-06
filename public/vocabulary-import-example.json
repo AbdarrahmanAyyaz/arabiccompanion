@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "source": {
+    "id": "arabic-companion:homograph-example:v1",
+    "title": "Original word-identity example",
+    "url": "",
+    "attribution": "Arabic Companion · AI-authored practice",
+    "revision": "2026-11-02"
+  },
+  "collection": {
+    "id": "homograph-example",
+    "title": "Similar spelling, different words",
+    "description": "An original example of two distinct words. Check the entries before adding them to practice."
+  },
+  "entries": [
+    {
+      "id": "example:ilm:knowledge",
+      "arabic": "عِلْمٌ",
+      "english": "knowledge",
+      "lemma": "عِلْم",
+      "partOfSpeech": "noun",
+      "root": "ع ل م",
+      "example": "طَلَبُ الْعِلْمِ مُهِمٌّ.",
+      "translation": "Seeking knowledge is important.",
+      "category": "Learning",
+      "locator": "Original example 1"
+    },
+    {
+      "id": "example:alam:flag",
+      "arabic": "عَلَمٌ",
+      "english": "flag",
+      "lemma": "عَلَم",
+      "partOfSpeech": "noun",
+      "root": "ع ل م",
+      "example": "هَذَا عَلَمٌ.",
+      "translation": "This is a flag.",
+      "category": "Everyday objects",
+      "locator": "Original example 2"
+    }
+  ]
+}

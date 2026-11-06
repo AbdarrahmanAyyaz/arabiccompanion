@@ -1,0 +1,228 @@
+import React, { useState } from "react";
+import { Arabic, Button } from "./ui.jsx";
+import { Icon } from "../icons.jsx";
+import { book2GrammarTopics } from "../book2-grammar-data.js";
+import {
+  startBook2Practice,
+  resolveBook2Task,
+  gradeBook2Practice,
+  advanceBook2Practice,
+  summarizeBook2Practice,
+} from "../book2-grammar.js";
+
+export function Book2Practice({ data, update, speak }) {
+  const round = data.book2Practice ?? null;
+  const [topicId, setTopicId] = useState(() => round?.topicId ?? "all");
+  const [selection, setSelection] = useState(null);
+  const task = round ? resolveBook2Task(round) : null;
+  const summary = round ? summarizeBook2Practice(round) : null;
+  const topic = book2GrammarTopics.find((item) => item.id === task?.topicId);
+  const selectionKey = `${round?.id}:${task?.id}`;
+  const savedChoice = round?.results[round.index];
+  const choiceId = savedChoice
+    ? (savedChoice.choiceId ?? "")
+    : selection?.key === selectionKey
+      ? selection.id
+      : "";
+  const feedback = task?.feedback;
+  const active = Boolean(round && !summary?.completed);
+
+  function start() {
+    const identity = { topicId, id: crypto.randomUUID(), now: Date.now() };
+    setSelection(null);
+    update((state) => startBook2Practice(state, identity));
+  }
+  function grade(skipped = false) {
+    if (!task || feedback || (!skipped && !choiceId)) return;
+    const request = { sessionId: round.id, taskId: task.id, choiceId, skipped };
+    update((state) => {
+      if (
+        state.book2Practice?.id !== round.id ||
+        state.book2Practice?.index !== round.index ||
+        state.book2Practice.results.some((result) => result.taskId === task.id)
+      )
+        return {};
+      return gradeBook2Practice(state, request, Date.now());
+    });
+  }
+  function next() {
+    if (!task || !feedback) return;
+    setSelection(null);
+    update((state) =>
+      state.book2Practice?.id === round.id &&
+      state.book2Practice?.index === round.index
+        ? advanceBook2Practice(state, round.id, task.id, Date.now())
+        : {},
+    );
+  }
+
+  return (
+    <section className="book2-review" aria-label="Book 2 grammar review">
+      <div className="book2-intro">
+        <div>
+          <span className="small-label">YOUR CLASS · BOOK 2</span>
+          <h2>Strengthen what you’re learning.</h2>
+          <p>
+            Four short questions using grammar and vocabulary from your Notion
+            notes. Stop whenever you like; your place is saved.
+          </p>
+        </div>
+        {!active && (
+          <label className="book2-topic-choice" htmlFor="book2-review-topic">
+            Review topic
+            <select
+              id="book2-review-topic"
+              aria-label="Review topic"
+              value={topicId}
+              onChange={(event) => setTopicId(event.target.value)}
+            >
+              <option value="all">Mix my Book 2 topics</option>
+              {book2GrammarTopics.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+      {!round ? (
+        <div className="book2-start">
+          <Button onClick={start}>
+            Start Book 2 review <Icon name="arrow" size={17} />
+          </Button>
+          <p>
+            Past, present and command forms remain in the Verbs tab. Independent
+            pronouns have their own tab.
+          </p>
+        </div>
+      ) : summary?.completed ? (
+        <div className="verb-session-complete" role="status">
+          <div className="verb-practice-icon">
+            <Icon name="check" size={30} />
+          </div>
+          <h2>A little more familiar.</h2>
+          <p>
+            {summary.correct} of {summary.total} correct. Your answers are
+            saved, and missed patterns get priority in later rounds.
+          </p>
+          <Button onClick={start}>
+            Review another four <Icon name="refresh" size={17} />
+          </Button>
+        </div>
+      ) : task ? (
+        <>
+          <div className="verb-practice-meta">
+            <span>
+              {round.index + 1} of {round.taskIds.length}
+            </span>
+            <span>{topic?.title ?? "Book 2 grammar"}</span>
+          </div>
+          <div className="progress-track">
+            <span
+              style={{
+                width: `${(round.index / round.taskIds.length) * 100}%`,
+              }}
+            />
+          </div>
+          <form
+            className="verb-answer-card book2-answer-card"
+            onSubmit={(event) => {
+              event.preventDefault();
+              grade();
+            }}
+          >
+            <span className="small-label">
+              {topic?.lessonLabel ?? "FROM YOUR CLASS NOTES"}
+            </span>
+            <h2>{task.prompt}</h2>
+            {task.arabic && (
+              <Arabic className="book2-sentence">{task.arabic}</Arabic>
+            )}
+            <div
+              className="book2-options"
+              role="group"
+              aria-label="Choose the Arabic answer"
+            >
+              {/* Case and person choices need their vowels even when reading marks are hidden. */}
+              {task.options.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  disabled={Boolean(feedback)}
+                  aria-pressed={choiceId === option.id}
+                  className={choiceId === option.id ? "chosen" : ""}
+                  onClick={() =>
+                    setSelection({ key: selectionKey, id: option.id })
+                  }
+                >
+                  <Arabic>{option.arabic}</Arabic>
+                </button>
+              ))}
+            </div>
+            {!feedback ? (
+              <div className="verb-answer-actions">
+                <Button type="submit" disabled={!choiceId}>
+                  Check answer <Icon name="check" size={17} />
+                </Button>
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => grade(true)}
+                >
+                  Show the answer
+                </button>
+              </div>
+            ) : (
+              <div
+                className={`verb-answer-feedback ${feedback.correct ? "correct" : "retry"}`}
+                role="status"
+              >
+                <h3>{feedback.correct ? "That’s it." : "One to revisit."}</h3>
+                <div className="book2-correct-answer">
+                  <Arabic>{feedback.answer}</Arabic>
+                  <button
+                    type="button"
+                    className="sound-button"
+                    aria-label="Hear the correct answer"
+                    onClick={() => speak(feedback.answer)}
+                  >
+                    <Icon name="sound" size={17} />
+                  </button>
+                </div>
+                {data.preferences.translations && feedback.translation && (
+                  <p>{feedback.translation}</p>
+                )}
+                <p>{feedback.explanation}</p>
+                <Button type="button" onClick={next}>
+                  {round.index + 1 === round.taskIds.length
+                    ? "Finish review"
+                    : "Next question"}
+                  <Icon name="arrow" size={17} />
+                </Button>
+              </div>
+            )}
+          </form>
+          <details className="verb-usage-notes book2-source">
+            <summary>Lesson source</summary>
+            <p>
+              Adapted practice from your Book 2 notes. Arabic forms and answer
+              choices are AI-reviewed; they are not quotations from an
+              independently verified textbook.
+            </p>
+            <p>{task.source?.locator ?? topic?.source?.locator}</p>
+            {(task.source?.url ?? topic?.source?.url) && (
+              <a
+                href={task.source?.url ?? topic?.source?.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open my Notion notes
+              </a>
+            )}
+          </details>
+        </>
+      ) : null}
+    </section>
+  );
+}

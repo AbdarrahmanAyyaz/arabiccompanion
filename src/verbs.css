@@ -1,0 +1,776 @@
+.verbs-page {
+  min-width: 0;
+}
+.book2-review {
+  min-width: 0;
+}
+.book2-intro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 12px 0 30px;
+}
+.book2-intro > div {
+  max-width: 600px;
+}
+.book2-intro h2 {
+  font-size: clamp(25px, 3vw, 34px);
+  margin: 8px 0 12px;
+}
+.book2-intro p,
+.book2-start > p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.book2-topic-choice {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  min-width: 230px;
+  max-width: 100%;
+}
+.book2-topic-choice select {
+  padding: 12px 34px 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  max-width: 100%;
+}
+.book2-start {
+  padding: 20px 0;
+}
+.book2-start > p {
+  margin-top: 18px;
+  max-width: 540px;
+}
+.book2-answer-card > h2 {
+  font-family: inherit;
+  font-size: clamp(19px, 2.1vw, 25px);
+  line-height: 1.5;
+}
+.book2-sentence {
+  display: block;
+  font-size: clamp(29px, 3.8vw, 40px);
+  line-height: 1.9;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+.book2-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+.book2-options button {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: white;
+  padding: 15px 12px;
+  min-height: 64px;
+}
+.book2-options .arabic {
+  font-size: 27px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.book2-options button.chosen {
+  border-color: #638266;
+  background: #edf2e6;
+  box-shadow: 0 0 0 1px #638266;
+}
+.book2-options button:focus-visible {
+  outline: 3px solid #6b8d6c;
+  outline-offset: 4px;
+}
+.book2-options button:disabled {
+  cursor: default;
+}
+.book2-correct-answer {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+}
+.book2-correct-answer .arabic {
+  font-size: 30px;
+  line-height: 1.8;
+}
+.book2-source {
+  max-width: 720px;
+  margin: 24px auto;
+}
+@media (max-width: 600px) {
+  .book2-options {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .book2-options button {
+    min-height: 58px;
+    padding: 10px;
+  }
+  .book2-topic-choice {
+    width: 100%;
+  }
+  .grammar-topics {
+    flex-wrap: wrap;
+  }
+}
+.verb-usage-notes {
+  margin: 18px 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.verb-usage-notes summary {
+  cursor: pointer;
+  color: #355348;
+  font-weight: 600;
+}
+.verb-usage-notes .verb-source {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.verb-usage-notes a {
+  color: inherit;
+  text-decoration: underline;
+}
+.verbs-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 20px 26px;
+  padding: 20px 0 28px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 30px;
+}
+.verbs-controls > label,
+.verb-practice-options > label:first-child {
+  display: grid;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.verbs-controls select,
+.verb-practice-options select {
+  background: #fff;
+  border: 1px solid #d5ddd4;
+  border-radius: 10px;
+  padding: 11px 34px 11px 13px;
+  max-width: 100%;
+  color: var(--ink);
+  font-size: 14px;
+}
+.verbs-scope {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.verbs-scope legend {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+.verbs-scope button,
+.verbs-view button {
+  padding: 11px 13px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  background: white;
+}
+.verbs-scope button:first-of-type,
+.verbs-view button:first-child {
+  border-radius: 9px 0 0 9px;
+}
+.verbs-scope button:last-of-type,
+.verbs-view button:last-child {
+  border-radius: 0 9px 9px 0;
+  border-left: 0;
+}
+.verbs-scope button[aria-pressed="true"],
+.verbs-view button[aria-pressed="true"] {
+  background: #e4ebdc;
+  color: #284a35;
+}
+.verbs-view {
+  margin-left: auto;
+  display: flex;
+}
+.verbs-intro {
+  margin-bottom: 25px;
+}
+.verbs-intro h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 8px 0 14px;
+}
+.verbs-intro h2 > .arabic {
+  font-size: 1.8em;
+}
+.verbs-meaning {
+  font-family: Georgia, serif;
+  font-size: 25px;
+}
+.verbs-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.verbs-facts .arabic {
+  color: var(--ink);
+}
+.verbs-intro > p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 15px;
+  max-width: 75ch;
+}
+.verb-tense-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 42px;
+}
+.verb-tense-card {
+  border: 1px solid #dce3d6;
+  border-radius: 18px;
+  padding: 23px 20px;
+  background: #f3f6ee;
+  min-width: 0;
+}
+.verb-tense-card.present {
+  background: #f9f8f1;
+}
+.verb-tense-card.imperative {
+  background: #fff3e9;
+}
+.verb-tense-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.verb-tense-heading h3 {
+  font-size: 21px;
+}
+.verb-tense-heading > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.verb-tense-hint {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 8px 0 20px;
+}
+.verb-base {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 72px;
+}
+.verb-base > .arabic {
+  font-size: 34px;
+}
+.verb-person {
+  color: var(--muted);
+  font-size: 11px;
+}
+.verb-example {
+  border-top: 1px solid #dce0d4;
+  margin-top: 18px;
+  padding-top: 17px;
+  text-align: center;
+}
+.verb-example > .arabic {
+  display: block;
+  font-size: 21px;
+  line-height: 1.9;
+}
+.verb-example p {
+  font-size: 11px;
+  margin-top: 8px;
+  color: var(--muted);
+}
+.verb-table-section .section-heading {
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+.verb-table-section h2 {
+  font-size: 27px;
+}
+.verb-table-section > p {
+  font-size: 12px;
+  margin-bottom: 20px;
+}
+.verb-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+}
+.verb-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 550px;
+}
+.verb-table caption {
+  text-align: left;
+  padding: 15px 20px;
+  font-size: 12px;
+  color: var(--muted);
+  background: #fafbf8;
+}
+.verb-table th,
+.verb-table td {
+  padding: 16px 18px;
+  text-align: center;
+  border-bottom: 1px solid #edf0e8;
+}
+.verb-table th {
+  font-weight: 500;
+}
+.verb-table th span:not(.arabic) {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 4px;
+}
+.verb-table th .arabic {
+  font-size: 23px;
+}
+.verb-table tbody th {
+  text-align: left;
+  background: #fafbf8;
+}
+.verb-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.verb-table-form {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+}
+.verb-table-form .arabic {
+  font-size: 25px;
+}
+.verb-table-form svg {
+  opacity: 0.5;
+}
+.verb-not-applicable {
+  color: #9aa69d;
+}
+.verb-practice-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 22px;
+  margin-bottom: 24px;
+}
+.verb-strict {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding-bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.verb-practice-start,
+.verb-session-complete {
+  text-align: center;
+  padding: 42px 28px;
+  background: #f4f6ef;
+  border-radius: 20px;
+  border: 1px solid #dfe6d7;
+}
+.verb-practice-icon {
+  background: #e4ebdb;
+  border-radius: 50%;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 22px;
+  display: grid;
+  place-items: center;
+}
+.verb-practice-start h2,
+.verb-session-complete h2 {
+  font-size: 31px;
+  margin-bottom: 17px;
+}
+.verb-practice-start p,
+.verb-session-complete > p {
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 55ch;
+  margin: 12px auto;
+}
+.verb-practice-start .button,
+.verb-session-complete > .button {
+  margin-top: 20px;
+}
+.verb-session-complete > .text-link {
+  display: block;
+  margin: 20px auto 0;
+}
+.verb-practice-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 28px 0 13px;
+}
+.verb-answer-card {
+  margin-top: 26px;
+  background: white;
+  border: 1px solid #dce3d6;
+  border-radius: 20px;
+  padding: 34px;
+  text-align: center;
+}
+.verb-answer-card h2 {
+  font-size: 28px;
+  margin: 14px 0 8px;
+  line-height: 1.5;
+}
+.verb-answer-card h2 .arabic {
+  white-space: nowrap;
+}
+.verb-answer-card > p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.verb-answer-card > label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 30px auto 20px;
+  max-width: 380px;
+}
+.verb-answer-card input {
+  display: block;
+  width: 100%;
+  border: 1px solid #c9d5c5;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 30px;
+  color: var(--ink);
+  background: #fafbf8;
+}
+.verb-answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+.verb-answer-actions .text-link {
+  font-size: 12px;
+}
+.verb-answer-feedback {
+  border-radius: 14px;
+  background: #fff6eb;
+  padding: 24px;
+  margin-top: 28px;
+}
+.verb-answer-feedback.correct {
+  background: #eef5e8;
+}
+.verb-answer-feedback h3 {
+  font-size: 24px;
+  margin-bottom: 9px;
+}
+.verb-answer-feedback p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.verb-answer-feedback > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px 0 20px;
+}
+.verb-answer-feedback > div > .arabic {
+  font-size: 36px;
+}
+.verb-result-list {
+  margin: 24px auto 0;
+  max-width: 420px;
+}
+.verb-result-list p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid #dfe6d7;
+  padding: 10px 0;
+  font-size: 12px;
+  text-align: left;
+}
+.verb-result-list .arabic {
+  font-size: 25px;
+}
+.verbs-source-note {
+  margin: 30px 0 20px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+@media (max-width: 1000px) {
+  .verb-tense-cards {
+    gap: 10px;
+  }
+  .verb-tense-card {
+    padding: 18px 13px;
+  }
+  .verb-base {
+    gap: 6px;
+  }
+  .verb-base > .arabic {
+    font-size: 29px;
+  }
+}
+@media (max-width: 700px) {
+  .verbs-controls {
+    align-items: stretch;
+    gap: 18px;
+  }
+  .verbs-controls > label {
+    width: 100%;
+  }
+  .verbs-controls select {
+    width: 100%;
+  }
+  .verbs-view {
+    margin-left: 0;
+    align-self: flex-end;
+  }
+  .verb-tense-cards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .verb-tense-card {
+    padding: 22px;
+  }
+  .verb-base {
+    min-height: 60px;
+  }
+  .verb-base > .arabic {
+    font-size: 38px;
+  }
+  .verb-example > .arabic {
+    font-size: 23px;
+  }
+  .verb-answer-card {
+    padding: 24px 17px;
+  }
+  .verb-answer-card h2 {
+    font-size: 25px;
+  }
+  .verb-answer-feedback {
+    padding: 22px 13px;
+  }
+  .verb-practice-meta {
+    font-size: 11px;
+  }
+  .verb-practice-start,
+  .verb-session-complete {
+    padding: 32px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .verbs-page * {
+    scroll-behavior: auto;
+  }
+}
+.grammar-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0 22px;
+}
+.grammar-topics > button {
+  min-width: 150px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.grammar-topics > button[aria-pressed="true"] {
+  background: #e5ecdc;
+  border-color: #abc0a3;
+}
+.grammar-topics .arabic {
+  font-size: 24px;
+}
+.grammar-topics button > span:not(.arabic) {
+  font-size: 13px;
+}
+.pronoun-intro {
+  margin: 32px 0 24px;
+}
+.pronoun-intro h2 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+.pronoun-intro > p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 75ch;
+}
+.pronoun-intro .pronoun-vowel-note {
+  margin-top: 12px;
+}
+.pronoun-vowel-note .arabic {
+  color: var(--ink);
+  font-size: 23px;
+  margin: 0 4px;
+}
+.pronoun-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+.pronoun-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.pronoun-group {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #f5f7ef;
+  padding: 22px 18px;
+  min-width: 0;
+}
+.pronoun-group:nth-child(2) {
+  background: #faf8f1;
+}
+.pronoun-group:nth-child(3) {
+  background: #fff4eb;
+}
+.pronoun-group h3 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.pronoun-group > div > p {
+  font-size: 12px;
+  margin-top: 9px;
+  color: var(--muted);
+}
+.pronoun-reference-list {
+  margin-top: 20px;
+  display: grid;
+  gap: 12px;
+}
+.pronoun-reference-list article {
+  background: #ffffffab;
+  border-radius: 12px;
+  padding: 14px 12px;
+}
+.pronoun-reference-list article > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.pronoun-reference-list .arabic {
+  font-size: 32px;
+}
+.pronoun-reference-list article > p {
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.6;
+}
+.pronoun-learn-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 25px 0;
+}
+.pronoun-learn-footer p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pronoun-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  max-width: 470px;
+  margin: 30px auto;
+}
+.pronoun-options button {
+  background: #fafbf8;
+  border: 1px solid #d6dfce;
+  border-radius: 13px;
+  padding: 16px;
+}
+.pronoun-options button .arabic {
+  font-size: 36px;
+}
+.pronoun-options button.chosen {
+  background: #e7efdf;
+  border-color: #91ad84;
+}
+.pronoun-options button.correct {
+  background: #e1eed6;
+  border-color: #77996d;
+}
+.pronoun-options button:disabled {
+  opacity: 1;
+}
+@media (max-width: 800px) {
+  .pronoun-groups {
+    grid-template-columns: 1fr;
+  }
+  .pronoun-reference-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pronoun-group {
+    padding: 22px;
+  }
+}
+@media (max-width: 380px) {
+  .grammar-topics > button {
+    min-width: 0;
+    flex: 1;
+    gap: 8px;
+    padding: 10px;
+  }
+  .pronoun-options {
+    gap: 10px;
+  }
+  .pronoun-options button {
+    padding: 14px 8px;
+  }
+}

@@ -1,0 +1,27 @@
+# Frontend and AI engineering review
+
+Reviewed 2026-11-02. Scope: current local implementation and the single reviewed class-set milestone in `project-plan.md`. Applied the React best-practices skill. No app code, packages, or external services changed.
+
+## Confirmed issues
+
+1. **Practice can repeatedly exclude later words.** `src/pages/Practice.jsx:7` and `:33` sort only on `Review`, then take five. Once those first five become `Practiced`, they tie with `New` records and retain their earlier ordering, so repeated successful sessions still choose the first five. There is no due date or rotation. This is a selection bug for growing collections, not an implemented spaced-repetition scheduler.
+2. **Tutor context excludes later saved words and loses identity.** `src/pages/Talk.jsx:61` takes the first 40 records regardless of the learner's message; `tutor.mjs:27` enforces the same cap and preserves only Arabic/English strings. A later word can appear in Words but never reach tutor context. There are no retained sense IDs, source references, or review states. Keep a bounded request budget, but select relevant reviewed entries rather than relying on array position.
+3. **Preview misreads lookup requests and negation.** `tutor.mjs:64` handles happiness before the lookup branch at `:83` and has no negation handling. Executable probes confirmed both `ما معنى سعيد؟` and `أنا لست سعيدًا.` receive “How lovely! What made you happy today?” Coordinate intent precedence and explicitly supported preview cases with the fuṣḥā specialist. This is evidence about preview only.
+4. **Retry after failure duplicates the learner turn.** `src/pages/Talk.jsx:51` appends the user message before the request; `:81` restores input on failure without marking/removing that pending turn. Sending the restored text appends the same turn again. Preserve a pending/failed message identity and retry that turn; an aborted request on navigation also leaves an unanswered turn without a recorded failed state (`:31`).
+
+## Prototype limits to resolve for the milestone
+
+- **No shared class-set selection:** Words searches all records (`src/pages/Words.jsx:12`); Lesson displays the first four while exercises remain fixed feelings content (`src/pages/Lesson.jsx:32`, `:58`, `:93`); Practice takes five from all records; Talk displays a hardcoded feelings label and four feelings words (`src/pages/Talk.jsx:309`). This is intentionally one starter lesson today, but importing data alone will not make the screens agree.
+- **Persistence feedback exists but is transient:** App shows a warning if `persistState` fails (`src/App.jsx:34`), then dismisses all toasts after 4.5 seconds (`:38`). “Class context saved” is triggered before persistence is known (`src/pages/Talk.jsx:337`). Use a persistent unsaved state for failed saves and distinguish memory changes from confirmed local persistence.
+- **Connection check has no recovery UI:** `/api/status` is checked once without an abort timeout (`src/App.jsx:51`). A hanging request leaves sending disabled; a failed check has no in-app retry. Chat itself has an unmount abort and server-side upstream timeout (`src/pages/Talk.jsx:31`, `server.mjs:111`), with visible errors rather than a silent preview fallback.
+- **Accessibility evidence is mixed, not fully audited:** The chat has a named live log and error alert (`src/pages/Talk.jsx:172`, `:240`); route changes focus main (`src/App.jsx:44`). The lesson stepper uses visual class names only (`src/pages/Lesson.jsx:40`); add a programmatic current-step indication. Verify keyboard focus and announcements in-browser when implementing the changed flows; this review did not perform rendered or assistive-technology testing.
+
+## Next three tasks
+
+1. **Integrate the shared contract with storage and fuṣḥā specialists.** Consume `selectedSetId`, stable entry/sense IDs, reviewed status and source references. Build one selector used by Words, Practice, Lesson and Talk. Preserve selection on reload; show truthful empty/pending states. Acceptance: switching between two small sets changes both labels and actual entry IDs everywhere, including a selected record beyond index 40.
+2. **Repair practice and conversation state transitions.** Rotate eligible practice entries or use the agreed scheduling model; keep recall evidence separate from content. Give each outbound chat turn a retryable state; preserve drafts; expose persistent save failures and a connection retry. Acceptance: repeated review reaches later entries, network retry creates one user turn, and a blocked local save remains visibly unsaved.
+3. **Ground and evaluate tutor behavior.** Send bounded relevant reviewed senses with provenance; retain the preview/live distinction. Add meaningful tests for lookup-before-emotion intent, negation, unsupported requests, selected-set filtering and failed-turn retry. Have the fuṣḥā specialist evaluate Arabic fixtures, and run separate live-model cases only when credentials are configured. Do not infer live quality from preview tests or prompt inspection.
+
+## Validation performed
+
+Read the specified components, `tutor.mjs`, `server.mjs`, tests and project plan. All eight existing tests passed using the bundled Node runtime. Two direct preview probes reproduced issue 3. Other findings are code-path analysis; browser behavior, speech devices and credentialed live-model operation were not tested. No provider API/model suitability claims are made by this review.

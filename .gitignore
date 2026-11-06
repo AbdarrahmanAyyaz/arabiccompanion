@@ -1,0 +1,53 @@
+# Installed dependencies, local runtimes/models, caches and build output.
+node_modules/
+dist/
+.local/
+.pnpm-store/
+.cache/
+coverage/
+*.log
+.DS_Store
+
+# Server credentials and machine-specific configuration.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*credentials*.json
+*api-key*.txt
+
+# Private learner/source material and recovery/export copies.
+data/private/
+private/
+backups/
+exports/
+output/
+tmp/
+*backup*.json
+arabic-companion*.json
+*notion*export*
+*notion*source*.json
+*notion*source*.md
+*notion*snapshot*.json
+
+# Local evaluations and reports can contain personal context or aggregates.
+research/*.json
+research/project-review*.md
+
+# Downloaded books and recorded media are not application source assets.
+*.pdf
+*.epub
+*.djvu
+*.webm
+*.mp4
+*.mov
+*.m4v
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.aac
