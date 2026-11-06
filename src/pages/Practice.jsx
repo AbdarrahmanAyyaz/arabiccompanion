@@ -6,19 +6,82 @@ import { Icon } from "../icons.jsx";
 import { DailyPractice } from "../components/DailyPractice.jsx";
 
 export function Practice(props) {
+  const [book, setBook] = useState("all"),
+    [longer, setLonger] = useState(false);
+  const words = selectPracticeWords(props.data, longer ? 10 : 3, {
+    all: true,
+    book,
+  });
   return (
     <>
       <PageTitle
         title="Practice today."
-        description="Choose a quick Book 2 review, or warm up your verbs and pronouns."
+        description="A few words, a class pattern, then use them with Noor. Stop whenever you like."
       >
-        <Button onClick={() => props.navigate("verbs")}>
-          Book 2 grammar review
+        <Button
+          onClick={() =>
+            props.startWordReview({ book, limit: longer ? 10 : 3 })
+          }
+        >
+          {words.length
+            ? `Review ${words.length} ${words.length === 1 ? "word" : "words"}`
+            : "Open word review"}
         </Button>
-        <Button variant="secondary" onClick={() => props.navigate("review")}>
-          Review my flashcards
+        <Button variant="secondary" onClick={() => props.navigate("verbs")}>
+          {props.data.book2Practice && !props.data.book2Practice.completedAt
+            ? "Continue Book 2 grammar"
+            : "Book 2 grammar review"}
         </Button>
       </PageTitle>
+      <section
+        className="daily-library-plan"
+        aria-label="Today's vocabulary and grammar plan"
+      >
+        <h2>Your everyday review</h2>
+        <p>
+          Start with words due for another look and new flashcards. Then
+          strengthen one Book 2 pattern. Verbs and pronouns are below whenever
+          you want a warm-up.
+        </p>
+        <details>
+          <summary>Practice options</summary>
+          <label htmlFor="daily-word-scope">Words to review</label>
+          <select
+            id="daily-word-scope"
+            value={book}
+            onChange={(e) => setBook(e.target.value)}
+          >
+            <option value="all">Mixed · all my flashcards</option>
+            <option value="book1">Book 1 flashcards</option>
+            <option value="book2">Book 2 flashcards</option>
+          </select>
+          <label>
+            <input
+              type="checkbox"
+              checked={longer}
+              onChange={(e) => setLonger(e.target.checked)}
+            />
+            Longer word round · up to 10 cards
+          </label>
+        </details>
+        {!words.length && (
+          <p>
+            No flashcards in this selection yet. Find a word in Words and choose
+            Make flashcard.
+          </p>
+        )}
+        <button
+          className="text-link"
+          disabled={!words.length}
+          onClick={() =>
+            props.requestCoaching(
+              `Help me use these saved words in a short fuṣḥā conversation: ${words.map((w) => `${w.arabic} (${w.english})`).join("; ")}. Start with one short question and wait for my answer. Explain unfamiliar words only when I ask.`,
+            )
+          }
+        >
+          Use today’s words with Noor <Icon name="arrow" />
+        </button>
+      </section>
       <DailyPractice
         data={props.data}
         update={props.update}
@@ -29,9 +92,19 @@ export function Practice(props) {
   );
 }
 
-export function WordReview({ data, update, navigate, speak, requestCoaching }) {
+export function WordReview({
+  data,
+  update,
+  navigate,
+  speak,
+  requestCoaching,
+  reviewOptions = { book: "all", limit: 5 },
+}) {
   const [queue, setQueue] = useState(() =>
-      selectPracticeWords(data, 5, { all: true }),
+      selectPracticeWords(data, reviewOptions.limit, {
+        all: true,
+        book: reviewOptions.book,
+      }),
     ),
     [index, setIndex] = useState(0),
     [revealed, setRevealed] = useState(false),
@@ -46,7 +119,12 @@ export function WordReview({ data, update, navigate, speak, requestCoaching }) {
     setRevealed(false);
   }
   function restart() {
-    setQueue(selectPracticeWords(data, 5, { all: true }));
+    setQueue(
+      selectPracticeWords(data, reviewOptions.limit, {
+        all: true,
+        book: reviewOptions.book,
+      }),
+    );
     setIndex(0);
     setRevealed(false);
     setRecalled(0);
@@ -67,7 +145,7 @@ export function WordReview({ data, update, navigate, speak, requestCoaching }) {
     return (
       <Completion
         title="Small practice. Lasting progress."
-        text={`You reviewed ${queue.length} words and recalled ${recalled}. Words that need another look are saved for review.`}
+        text={`You reviewed ${queue.length} ${queue.length === 1 ? "word" : "words"} and recalled ${recalled}. Words that need another look are saved for review.`}
         primary="Use them in a conversation"
         onPrimary={() =>
           requestCoaching(
@@ -86,7 +164,7 @@ export function WordReview({ data, update, navigate, speak, requestCoaching }) {
       />
       <div className="practice-meta">
         <span>
-          {index + 1} of {queue.length} words
+          {index + 1} of {queue.length} {queue.length === 1 ? "word" : "words"}
         </span>
         <span>From your saved flashcards</span>
       </div>

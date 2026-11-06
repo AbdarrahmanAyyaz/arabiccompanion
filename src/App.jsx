@@ -1,3 +1,4 @@
+import { apiFetch } from "./api.js";
 import React, {
   useState,
   useEffect,
@@ -17,6 +18,7 @@ import { Talk } from "./pages/Talk.jsx";
 import { Settings } from "./pages/Settings.jsx";
 import { Verbs } from "./pages/Verbs.jsx";
 import { useTutorVoice } from "./voice.js";
+import { useAccountSync } from "./account-sync.js";
 const LiveConversation = React.lazy(
   () => import("./pages/LiveConversation.jsx"),
 );
@@ -39,8 +41,8 @@ const validViews = new Set([
 ]);
 const currentView = () =>
   validViews.has(location.hash.slice(1)) ? location.hash.slice(1) : "practice";
-export function App() {
-  const [boot] = useState(loadStateResult);
+export function App({ store, initialBoot, account = { mode: "local" } }) {
+  const [boot] = useState(() => initialBoot ?? loadStateResult(store));
   const [storageStatus, setStorageStatus] = useState(boot.status);
   const [recoveryRaw, setRecoveryRaw] = useState(boot.raw);
   const [unsaved, setUnsaved] = useState(false);
@@ -55,6 +57,8 @@ export function App() {
   const [chatDraft, setChatDraft] = useState("");
   const [chatNotesDraft, setChatNotesDraft] = useState(null);
   const [materialRequested, setMaterialRequested] = useState(false);
+  const [wordFormRequested, setWordFormRequested] = useState(false);
+  const [reviewOptions, setReviewOptions] = useState({ book: "all", limit: 5 });
   const previousView = useRef(view);
   const dataRef = useRef(data);
   dataRef.current = data;
@@ -97,7 +101,11 @@ export function App() {
         revision !== storageSync.current.revision
       )
         return; // An older React effect cannot save after a refresh or queued edit.
-      const result = persistStateIfCurrent(snapshot, storageSync.current.raw);
+      const result = persistStateIfCurrent(
+        snapshot,
+        storageSync.current.raw,
+        store,
+      );
       if (result.status === "saved") {
         storageSync.current.raw = result.raw;
         storageSync.current.saved = snapshot;
@@ -116,7 +124,7 @@ export function App() {
         }
       }
     },
-    [],
+    [store],
   );
   useEffect(() => {
     const h = () => {
@@ -135,6 +143,7 @@ export function App() {
         event,
         storageSync.current.raw,
         storageStatus,
+        store,
       );
       if (!result) return;
       if (["recovery", "unavailable"].includes(result.status)) {
@@ -162,7 +171,7 @@ export function App() {
     };
     addEventListener("storage", changed);
     return () => removeEventListener("storage", changed);
-  }, [storageStatus, adoptSavedState]);
+  }, [storageStatus, adoptSavedState, store]);
   useEffect(() => {
     if (
       ["recovery", "unavailable"].includes(storageStatus) ||
@@ -194,7 +203,7 @@ export function App() {
   const checkConnection = useCallback(async () => {
     setHealth({ mode: "loading" });
     try {
-      const response = await fetch("/api/status", {
+      const response = await apiFetch("/api/status", {
         signal: AbortSignal.timeout(8000),
       });
       if (!response.ok) throw new Error("Connection unavailable");
@@ -209,7 +218,7 @@ export function App() {
   const checkVoiceConnection = useCallback(async () => {
     setVoiceHealth({ mode: "loading" });
     try {
-      const response = await fetch("/api/voice/status", {
+      const response = await apiFetch("/api/voice/status", {
         signal: AbortSignal.timeout(12000),
       });
       if (!response.ok) throw new Error("Voice unavailable");
@@ -246,6 +255,24 @@ export function App() {
     setMaterialRequested(true);
     navigate("words");
   }, [navigate]);
+  const requestWord = useCallback(() => {
+    setWordFormRequested(true);
+    navigate("words");
+  }, [navigate]);
+  const consumeWordFormRequest = useCallback(
+    () => setWordFormRequested(false),
+    [],
+  );
+  const startWordReview = useCallback(
+    (options = {}) => {
+      setReviewOptions({
+        book: options.book ?? "all",
+        limit: options.limit ?? 5,
+      });
+      navigate("review");
+    },
+    [navigate],
+  );
   const requestLookup = useCallback(
     (query) => {
       const term = String(query).trim().slice(0, 120);
@@ -264,14 +291,51 @@ export function App() {
     },
     [navigate],
   );
-  const update = useCallback((patch) => {
+  const update = useCallback((patch, expected) => {
+    const current = dataRef.current;
+    if (expected && current !== expected) return false;
+    const next = {
+      ...current,
+      ...(typeof patch === "function" ? patch(current) : patch),
+    };
     storageSync.current.pending = true;
     storageSync.current.revision++;
-    setData((s) => ({
-      ...s,
-      ...(typeof patch === "function" ? patch(s) : patch),
-    }));
+    dataRef.current = next;
+    setData(next);
+    return true;
   }, []);
+  const getCurrent = useCallback(() => dataRef.current, []);
+  const adoptAccountState = useCallback(
+    (state) => {
+      const result = persistStateIfCurrent(
+        state,
+        storageSync.current.raw,
+        store,
+      );
+      if (result.status === "saved")
+        adoptSavedState({ ...result, status: "ready" });
+      else {
+        setUnsaved(true);
+        storageSync.current.blocked = true;
+        setTabConflict(true);
+      }
+    },
+    [store, adoptSavedState],
+  );
+  const accountSync = useAccountSync({
+    account,
+    store,
+    data,
+    getCurrent,
+    adopt: adoptAccountState,
+    update,
+    blocked: ["recovery", "unavailable"].includes(storageStatus) || tabConflict,
+    backupLocal: (state) =>
+      exportData(
+        JSON.stringify(state, null, 2),
+        "noor-before-import-backup.json",
+      ),
+  });
   const speech = useTutorVoice({ health: voiceHealth, notify });
   const speak = speech.speak;
   useEffect(() => {
@@ -293,7 +357,7 @@ export function App() {
   }
   function resetData() {
     const next = defaults();
-    if (!recoverState(next)) {
+    if (!recoverState(next, store)) {
       setUnsaved(true);
       notify("Your original data is safe. The reset could not be saved.");
       return false;
@@ -313,7 +377,7 @@ export function App() {
   }
   function retryStorage() {
     if (tabConflict) {
-      const latest = loadStateResult();
+      const latest = loadStateResult(store);
       if (["unavailable", "recovery"].includes(latest.status)) {
         setStorageStatus(latest.status);
         setRecoveryRaw(latest.raw);
@@ -330,7 +394,7 @@ export function App() {
       return;
     }
     if (storageStatus === "unavailable") {
-      const recovered = loadStateResult();
+      const recovered = loadStateResult(store);
       setStorageStatus(recovered.status);
       setRecoveryRaw(recovered.raw);
       if (!["unavailable", "recovery"].includes(recovered.status)) {
@@ -340,7 +404,8 @@ export function App() {
   }
   const collection = getSelectedCollection(data);
   const props = {
-    data: { ...data, words: getWords(data) },
+    data: { ...data, words: getWords(data, { all: true }) },
+    accountSync,
     update,
     navigate,
     notify,
@@ -353,6 +418,11 @@ export function App() {
     requestLookup,
     requestCoaching,
     requestMaterial,
+    requestWord,
+    startWordReview,
+    reviewOptions,
+    wordFormRequested,
+    consumeWordFormRequest,
     materialRequested,
     consumeMaterialRequest,
     lookupDraft,
@@ -576,7 +646,12 @@ export function App() {
             </section>
           )}
           {view === "practice" && <Practice {...props} />}
-          {view === "review" && <WordReview {...props} />}
+          {view === "review" && (
+            <WordReview
+              key={`${reviewOptions.book}:${reviewOptions.limit}`}
+              {...props}
+            />
+          )}
           {view === "talk" && <Talk {...props} />}
           {view === "words" && <Words {...props} />}
           {view === "lesson" && <Lesson key={data.selectedSetId} {...props} />}

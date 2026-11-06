@@ -1,3 +1,4 @@
+import { apiFetch } from "./api.js";
 const START_ERROR =
   "The animated avatar could not start. Check Anam in Settings and try again.";
 const PLAYBACK_ERROR =
@@ -58,6 +59,10 @@ export class AnamAvatarOutput {
     this.signal = this.controller.signal;
     this.loadSdk = loadSdk;
     this.env = environment;
+    this.fetch =
+      environment === globalThis
+        ? apiFetch
+        : environment.fetch.bind(environment);
     this.clean = [];
     this.remoteStreams = new Set();
     this.sequenceOpen = false;
@@ -160,7 +165,7 @@ export class AnamAvatarOutput {
           if (this.initialized && !this.replacingStream) this.fatal();
         });
       const response = await abortable(
-        this.env.fetch("/api/avatar/session", {
+        this.fetch("/api/avatar/session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: "{}",

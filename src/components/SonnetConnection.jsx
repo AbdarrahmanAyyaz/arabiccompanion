@@ -1,3 +1,4 @@
+import { apiFetch } from "../api.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "./ui.jsx";
 
@@ -29,7 +30,7 @@ export function SonnetConnection({ health, checkConnection }) {
     setSuccess("");
     controller.current = new AbortController();
     try {
-      const response = await fetch("/api/connection/anthropic", {
+      const response = await apiFetch("/api/connection/anthropic", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

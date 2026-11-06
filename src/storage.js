@@ -174,12 +174,15 @@ function commonState(saved, fallback) {
   };
 }
 
-function upgradeConversations(state) {
+function upgradeConversations(state, identity) {
   if (!state.chat.length || state.chatSession) return state;
-  return archiveLegacyConversation(state, {
-    id: crypto.randomUUID(),
-    now: Date.now(),
-  });
+  return archiveLegacyConversation(
+    state,
+    identity ?? {
+      id: crypto.randomUUID(),
+      now: Date.now(),
+    },
+  );
 }
 
 function migrateLegacy(saved, fallback) {
@@ -306,6 +309,11 @@ function validV2(saved) {
         statuses.has(progress.status) &&
         Number.isInteger(progress.reviewCount) &&
         progress.reviewCount >= 0 &&
+        (progress.dueAt === undefined ||
+          (Number.isFinite(progress.dueAt) && progress.dueAt >= 0)) &&
+        (progress.recallStreak === undefined ||
+          (Number.isSafeInteger(progress.recallStreak) &&
+            progress.recallStreak >= 0)) &&
         (progress.lastReviewedAt === null ||
           (Number.isFinite(progress.lastReviewedAt) &&
             progress.lastReviewedAt >= 0)),
@@ -315,7 +323,7 @@ function validV2(saved) {
   return Array.isArray(saved.importRuns) && saved.importRuns.every(record);
 }
 
-export function loadStateResult(storage) {
+export function loadStateResult(storage, migrationIdentity) {
   const fallback = defaults();
   let raw = null;
   try {
@@ -335,7 +343,10 @@ export function loadStateResult(storage) {
       throw new Error("The saved payload is not a learning-state object.");
     if (saved.version === 1)
       return {
-        state: upgradeConversations(migrateLegacy(saved, fallback)),
+        state: upgradeConversations(
+          migrateLegacy(saved, fallback),
+          migrationIdentity,
+        ),
         status: "migrated",
         raw,
       };
@@ -348,7 +359,7 @@ export function loadStateResult(storage) {
         "Saved data contains invalid records or relationships. The original data is preserved for recovery.",
       );
     const loaded = { ...fallback, ...saved, ...commonState(saved, fallback) };
-    const state = upgradeConversations(loaded);
+    const state = upgradeConversations(loaded, migrationIdentity);
     return { state, status: state === loaded ? "ready" : "migrated", raw };
   } catch (error) {
     return {

@@ -169,6 +169,8 @@ const server = http.createServer(async (req, res) => {
           200,
           await getProviderStatus(provider, { signal: client.signal }),
         );
+      if (url.pathname === "/api/account" && req.method === "GET")
+        return json(res, 200, { mode: "local", accountSync: "not-connected" });
       if (url.pathname === "/api/voice/status" && req.method === "GET")
         return json(
           res,

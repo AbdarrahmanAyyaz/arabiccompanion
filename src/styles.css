@@ -3029,3 +3029,76 @@ main {
 .empty-state > .button {
   margin: 5px;
 }
+/* Account actions share the existing calm Settings layout. */
+.account-loading {
+  max-width: 600px;
+  margin: 15vh auto;
+  padding: 24px;
+}
+.account-import {
+  display: block;
+  margin: 20px 0;
+  font-weight: 500;
+}
+.account-import input {
+  display: block;
+  margin-top: 10px;
+  max-width: 100%;
+}
+.account-merge {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--line, #dce1d7);
+  border-radius: 16px;
+}
+.account-merge fieldset {
+  min-width: 0;
+  margin: 12px 0;
+  border: 1px solid var(--line, #dce1d7);
+  border-radius: 10px;
+}
+.account-merge label {
+  display: block;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.account-merge input {
+  margin-right: 8px;
+}
+.account-sync-panel details {
+  margin-top: 20px;
+}
+.account-sync-panel details a {
+  display: block;
+  margin: 12px 0;
+}
+.daily-library-plan {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  margin: 0 0 24px;
+}
+.daily-library-plan h2 {
+  margin-top: 0;
+}
+.daily-library-plan p {
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 700px;
+}
+.daily-library-plan details {
+  margin: 14px 0;
+}
+.daily-library-plan label {
+  display: block;
+  margin: 14px 0;
+}
+.daily-library-plan select {
+  display: block;
+  margin-top: 8px;
+  max-width: 100%;
+  padding: 10px;
+}
+.daily-library-plan input {
+  margin-right: 8px;
+}

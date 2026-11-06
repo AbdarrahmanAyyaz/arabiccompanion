@@ -17,7 +17,8 @@ export function persistStateIfCurrent(state, expectedRaw, storage) {
 export function readStorageEvent(event, expectedRaw, status, storage) {
   if (
     !event ||
-    (event.key !== STORAGE_KEY && event.key !== null) ||
+    (event.key !== (storage?.eventKey?.(STORAGE_KEY) ?? STORAGE_KEY) &&
+      event.key !== null) ||
     ["recovery", "unavailable"].includes(status)
   )
     return null;
@@ -27,7 +28,8 @@ export function readStorageEvent(event, expectedRaw, status, storage) {
   } catch {
     return { status: "unavailable", raw: null };
   }
-  if (event.storageArea && event.storageArea !== target) return null;
+  if (event.storageArea && event.storageArea !== (target.storageArea ?? target))
+    return null;
   const current = loadStateResult(target);
   if (current.status === "unavailable") return current;
   return current.raw === expectedRaw ? null : current;

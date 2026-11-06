@@ -32,6 +32,9 @@ export function Words({
   navigate,
   materialRequested,
   consumeMaterialRequest,
+  wordFormRequested,
+  consumeWordFormRequest,
+  startWordReview,
 }) {
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("All words"),
@@ -49,6 +52,12 @@ export function Words({
     setMaterialOpen(true);
     consumeMaterialRequest?.();
   }, [materialRequested, consumeMaterialRequest]);
+  useEffect(() => {
+    if (wordFormRequested) {
+      openWordForm();
+      consumeWordFormRequest?.();
+    }
+  }, [wordFormRequested, consumeWordFormRequest]);
 
   const pendingCount = data.entries.filter(
     (entry) => entry.reviewStatus === "pending",
@@ -337,7 +346,12 @@ export function Words({
           for your personal practice; it does not verify the translation.
         </p>
         {cardCount > 0 && (
-          <Button variant="secondary" onClick={() => navigate("review")}>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              startWordReview ? startWordReview() : navigate("review")
+            }
+          >
             Review my flashcards <Icon name="arrow" />
           </Button>
         )}

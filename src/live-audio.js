@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { apiFetch } from "./api.js";
 
 // Protocol: https://aistudio.google.com/docs/live-api/get-started-websocket
 // Authentication: https://aistudio.google.com/docs/live-api/ephemeral-tokens
@@ -179,6 +180,10 @@ export class LiveAudioSession {
     outputFactory,
   } = {}) {
     this.env = environment;
+    this.fetch =
+      environment === globalThis
+        ? apiFetch
+        : environment.fetch.bind(environment);
     this.callbacks = { onState, onTranscript, onInterim, onEnd, onError };
     this.level = audioLevelRef;
     this.outputFactory = outputFactory;
@@ -426,7 +431,7 @@ export class LiveAudioSession {
           .map((key) => [key, context[key]]),
       );
       const response = await abortable(
-        this.env.fetch("/api/live/session", {
+        this.fetch("/api/live/session", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(selected),
@@ -677,7 +682,7 @@ export class LiveAudioSession {
       )
         throw new Error("Unavailable lookup");
       const response = await abortable(
-        this.env.fetch("/api/live/context", {
+        this.fetch("/api/live/context", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ query: call.args.query }),

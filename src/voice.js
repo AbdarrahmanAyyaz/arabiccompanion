@@ -1,3 +1,4 @@
+import { apiFetch } from "./api.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const MAX_RECORDING_BYTES = 5 * 1024 * 1024;
@@ -332,7 +333,7 @@ export function useTutorVoice({ health, notify } = {}) {
         job.controller.abort();
       }, SYNTHESIS_MS);
       try {
-        const response = await fetch("/api/voice/synthesize", {
+        const response = await apiFetch("/api/voice/synthesize", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text }),
@@ -570,7 +571,7 @@ export function useTutorVoice({ health, notify } = {}) {
           if (!current()) return;
           if (job.controller.signal.aborted)
             throw new DOMException("Cancelled", "AbortError");
-          const response = await fetch("/api/voice/transcribe", {
+          const response = await apiFetch("/api/voice/transcribe", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ data, mimeType: normalizedType }),

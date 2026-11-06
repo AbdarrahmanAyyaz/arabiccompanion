@@ -1,3 +1,4 @@
+import { apiFetch } from "../api.js";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Button } from "./ui.jsx";
 import "../voice.css";
@@ -36,7 +37,7 @@ export function GeminiVoiceConnection({ health, checkConnection }) {
       controller.abort();
     }, 20000);
     try {
-      const response = await fetch("/api/connection/gemini-voice", {
+      const response = await apiFetch("/api/connection/gemini-voice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ apiKey: apiKey.trim() }),

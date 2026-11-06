@@ -1,3 +1,4 @@
+import { apiFetch } from "../api.js";
 import React, {
   useCallback,
   useEffect,
@@ -7,11 +8,7 @@ import React, {
 } from "react";
 import { useLiveConversation } from "../live-audio.js";
 import { createAnamOutputFactory } from "../anam-avatar.js";
-import {
-  getLearningEvidence,
-  getSelectedCollection,
-  selectTutorWords,
-} from "../content.js";
+import { getLearningEvidence, selectTutorWords } from "../content.js";
 import {
   makeLiveSession,
   saveLiveReview,
@@ -114,7 +111,13 @@ function reviewBody(session, context) {
   };
 }
 
-export function LiveConversation({ data, update, navigate, notify }) {
+export function LiveConversation({
+  data,
+  update,
+  navigate,
+  notify,
+  requestWord,
+}) {
   const [captions, setCaptions] = useState(true);
   const [now, setNow] = useState(Date.now());
   const [result, setResult] = useState(null);
@@ -153,7 +156,7 @@ export function LiveConversation({ data, update, navigate, notify }) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
     setLiveStatus({ mode: "loading" });
-    fetch("/api/live/status", { signal: controller.signal })
+    apiFetch("/api/live/status", { signal: controller.signal })
       .then(async (response) => {
         const payload = await response.json();
         if (!response.ok || !["live", "unavailable"].includes(payload.mode))
@@ -193,7 +196,7 @@ export function LiveConversation({ data, update, navigate, notify }) {
   useEffect(() => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
-    fetch("/api/avatar/status", { signal: controller.signal })
+    apiFetch("/api/avatar/status", { signal: controller.signal })
       .then(async (response) => {
         const value = await response.json();
         if (!response.ok || value.provider !== "anam")
@@ -219,13 +222,12 @@ export function LiveConversation({ data, update, navigate, notify }) {
     };
   }, []);
   function contextFor(state) {
-    const selected = getSelectedCollection(state);
     return {
       notes: (state.notes || "").slice(0, 6000),
-      words: selectTutorWords(state, "", 24, { scope: "selected" }),
+      words: selectTutorWords(state, "", 24, { scope: "all" }),
       level: state.level,
       learningEvidence: getLearningEvidence(state),
-      collection: { id: selected.id, title: selected.title },
+      collection: { id: "all-flashcards", title: "My flashcards" },
       contextLimited: (state.notes || "").length > 6000,
     };
   }
@@ -239,7 +241,7 @@ export function LiveConversation({ data, update, navigate, notify }) {
     setReviewError("");
     setReviewLimited(payload.contextLimited);
     try {
-      const response = await fetch("/api/live/review", {
+      const response = await apiFetch("/api/live/review", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -445,7 +447,12 @@ export function LiveConversation({ data, update, navigate, notify }) {
                     Preparing your review…
                   </p>
                 ) : result.review ? (
-                  <Paragraphs text={result.review.content} />
+                  <>
+                    <Paragraphs text={result.review.content} />
+                    <button className="text-link" onClick={requestWord}>
+                      Save a word or pattern for review <Icon name="arrow" />
+                    </button>
+                  </>
                 ) : (
                   <p className="live-small">
                     Your transcript is ready. A review has not been saved yet.

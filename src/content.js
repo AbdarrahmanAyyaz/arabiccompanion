@@ -115,7 +115,7 @@ export function getLearningEvidence(state) {
       (sum, item) => sum + item.attempts,
       0,
     ),
-    selectedEntries: getWords(state)
+    selectedEntries: getWords(state, { all: true })
       .filter((entry) => state.progress[entry.id])
       .sort(
         (a, b) =>
@@ -132,12 +132,37 @@ export function getLearningEvidence(state) {
   };
 }
 
-export function selectPracticeWords(state, limit = 5, { all = false } = {}) {
-  const priority = { Review: 0, New: 1, Practiced: 2 };
+export function selectPracticeWords(
+  state,
+  limit = 5,
+  { all = false, book = "all", now = Date.now() } = {},
+) {
+  const bookPattern =
+    book === "book1"
+      ? /book\s*1(?!\d)|الكتاب الأوّل|الكتاب الأول|الكتاب الاول/iu
+      : book === "book2"
+        ? /book\s*2(?!\d)|الكتاب الثاني/iu
+        : null;
+  const priority = (word) => {
+    const p = state.progress[word.id];
+    if (Number.isFinite(p?.dueAt)) return p.dueAt <= now ? 0 : 3;
+    return { Review: 0, New: 1, Practiced: 2 }[word.status] ?? 1;
+  };
   return getWords(state, { all })
+    .filter(
+      (word) =>
+        !bookPattern ||
+        bookPattern.test(
+          `${word.source?.locator ?? ""} ${word.category ?? ""} ${word.usageNotes ?? ""}`,
+        ),
+    )
     .sort(
       (a, b) =>
-        (priority[a.status] ?? 1) - (priority[b.status] ?? 1) ||
+        priority(a) - priority(b) ||
+        (priority(a) === 0
+          ? (state.progress[a.id]?.dueAt ?? 0) -
+            (state.progress[b.id]?.dueAt ?? 0)
+          : 0) ||
         (state.progress[a.id]?.lastReviewedAt ?? 0) -
           (state.progress[b.id]?.lastReviewedAt ?? 0) ||
         a.id.localeCompare(b.id),
@@ -153,6 +178,8 @@ export function reviewWord(
   { all = false } = {},
 ) {
   if (!getWords(state, { all }).some((w) => w.id === id)) return {};
+  const streak = remembered ? (state.progress[id]?.recallStreak ?? 0) + 1 : 0;
+  const days = [1, 3, 7, 14, 30][Math.min(Math.max(streak - 1, 0), 4)];
   return {
     progress: {
       ...state.progress,
@@ -161,6 +188,8 @@ export function reviewWord(
         status: remembered ? "Practiced" : "Review",
         reviewCount: (state.progress[id]?.reviewCount ?? 0) + 1,
         lastReviewedAt: now,
+        recallStreak: streak,
+        dueAt: now + (remembered ? days * 86400000 : 600000),
       },
     },
     reviews: state.reviews + 1,
@@ -237,7 +266,7 @@ export function selectTutorWords(
   };
   const ranked = getWords(state, { all: scope !== "selected" })
     .map((entry, index) => ({ entry, index, score: score(entry) }))
-    .filter((item) => scope === "selected" || item.score > 0)
+    .filter((item) => scope !== "relevant" || item.score > 0)
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .slice(0, limit)
     .map(({ entry }) => ({

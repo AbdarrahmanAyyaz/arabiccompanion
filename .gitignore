@@ -1,6 +1,10 @@
 # Installed dependencies, local runtimes/models, caches and build output.
 node_modules/
 dist/
+cloud/assets.generated.mjs
+.wrangler/
+.openai/*.local.json
+.clerk/
 .local/
 .pnpm-store/
 .cache/

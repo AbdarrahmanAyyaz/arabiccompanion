@@ -5,6 +5,7 @@ import { Icon } from "../icons.jsx";
 import { SonnetConnection } from "../components/SonnetConnection.jsx";
 import { GeminiVoiceConnection } from "../components/GeminiVoiceConnection.jsx";
 import { AnamConnection } from "../components/AnamConnection.jsx";
+import { AccountSyncPanel } from "../components/AccountSyncPanel.jsx";
 
 export function Settings({
   data,
@@ -18,6 +19,7 @@ export function Settings({
   checkVoiceConnection,
   speak,
   speech,
+  accountSync,
 }) {
   const [confirm, setConfirm] = useState(false);
   const prefs = data.preferences;
@@ -31,6 +33,7 @@ export function Settings({
         title="Make yourself comfortable."
         description="A few small preferences to make Arabic feel more like you."
       />
+      <AccountSyncPanel sync={accountSync} exportData={exportData} />
       <section className="settings-section appearance-settings">
         <h2>Appearance</h2>
         <div className="setting-row">
@@ -49,11 +52,41 @@ export function Settings({
           </button>
         </div>
       </section>
-      <SonnetConnection health={health} checkConnection={checkConnection} />
-      <GeminiVoiceConnection
-        health={voiceHealth}
-        checkConnection={checkVoiceConnection}
-      />
+      {accountSync.account.mode === "hosted" ? (
+        <section className="settings-section">
+          <h2>Noor’s connected services</h2>
+          <p>
+            Text tutor:{" "}
+            {health.mode === "live" ? health.model : "checking connection"}.
+            Voice:{" "}
+            {voiceHealth.mode === "live"
+              ? "Gemini connected"
+              : "checking connection"}
+            .
+          </p>
+          <p>
+            Service keys stay private on the hosted server, separate from your
+            learning data.
+          </p>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              checkConnection();
+              checkVoiceConnection();
+            }}
+          >
+            Check connections
+          </Button>
+        </section>
+      ) : (
+        <>
+          <SonnetConnection health={health} checkConnection={checkConnection} />
+          <GeminiVoiceConnection
+            health={voiceHealth}
+            checkConnection={checkVoiceConnection}
+          />
+        </>
+      )}
       <div className="voice-preview-action">
         <Button
           variant="secondary"
@@ -91,7 +124,9 @@ export function Settings({
           </div>
         )}
       </div>
-      <AnamConnection notify={notify} />
+      {accountSync.account.mode !== "hosted" && (
+        <AnamConnection notify={notify} />
+      )}
       <section className="settings-section">
         <h2>Your learning experience</h2>
         {[
@@ -149,8 +184,9 @@ export function Settings({
       <section className="settings-section">
         <h2>Your space, your data</h2>
         <p className="muted">
-          Words, notes, conversations, and progress are saved in this browser.
-          There is no account or cross-device sync in this prototype.{" "}
+          {accountSync.account.mode === "hosted"
+            ? "Words, notes, conversations and progress sync to your signed-in account. This browser keeps a private account-specific cache. "
+            : "Words, notes, conversations and progress are saved in this browser. Export and import a learning backup to move them between browsers. "}
           {voiceHealth.provider === "gemini"
             ? "When you use voice, recordings and spoken replies are processed by Google Gemini."
             : "Voice recognition uses your browser’s speech service."}
@@ -170,29 +206,30 @@ export function Settings({
         <button className="text-link" onClick={exportData}>
           Export my learning data
         </button>
-        {confirm ? (
-          <div className="reset-confirm">
-            <p>
-              Clear all saved progress, words, notes, and conversations on this
-              browser?
-            </p>
-            <Button variant="secondary" onClick={() => setConfirm(false)}>
-              Keep my progress
-            </Button>
-            <Button
-              onClick={() => {
-                window.speechSynthesis?.cancel();
-                if (resetData()) setConfirm(false);
-              }}
-            >
-              Clear local data
-            </Button>
-          </div>
-        ) : (
-          <button className="text-link" onClick={() => setConfirm(true)}>
-            Reset this prototype
-          </button>
-        )}
+        {accountSync.account.mode !== "hosted" &&
+          (confirm ? (
+            <div className="reset-confirm">
+              <p>
+                Clear all saved progress, words, notes, and conversations on
+                this browser?
+              </p>
+              <Button variant="secondary" onClick={() => setConfirm(false)}>
+                Keep my progress
+              </Button>
+              <Button
+                onClick={() => {
+                  window.speechSynthesis?.cancel();
+                  if (resetData()) setConfirm(false);
+                }}
+              >
+                Clear local data
+              </Button>
+            </div>
+          ) : (
+            <button className="text-link" onClick={() => setConfirm(true)}>
+              Reset this prototype
+            </button>
+          ))}
       </section>
     </>
   );

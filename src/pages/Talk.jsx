@@ -1,10 +1,7 @@
+import { apiFetch } from "../api.js";
 import React, { useState, useEffect, useRef } from "react";
 import { buildChatPayload } from "../chat.js";
-import {
-  getSelectedCollection,
-  selectTutorWords,
-  getLearningEvidence,
-} from "../content.js";
+import { selectTutorWords, getLearningEvidence } from "../content.js";
 import { displayArabic } from "../data.js";
 import { Arabic, PageTitle, Button } from "../components/ui.jsx";
 import { Icon } from "../icons.jsx";
@@ -84,7 +81,7 @@ export function Talk({
         ? chatNotesDraft.base
         : data.notes,
     );
-  const collection = getSelectedCollection(data);
+  const collection = { id: "all-flashcards", title: "My flashcards" };
   const isListening = listening || speech.recording;
   const target = conversationTarget(health, collection);
   const sessionReady = sessionMatches(data.chatSession, target);
@@ -227,7 +224,7 @@ export function Talk({
             /(?:practice|review).*(?:my|class|saved|these).*words|كلمات(?:ي|نا)|كلمات (?:الدرس|الصف)|تدرب.*مجموعت/iu.test(
               content,
             )
-              ? "selected"
+              ? "all"
               : "relevant",
         }),
         learningEvidence: getLearningEvidence(data),
@@ -235,7 +232,7 @@ export function Talk({
         level: data.level,
       });
       setContextLimited(payload.contextLimited);
-      const r = await fetch("/api/chat", {
+      const r = await apiFetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -674,22 +671,7 @@ export function Talk({
             </p>
             <details className="context-privacy">
               <summary>Words for personal practice</summary>
-              <label className="notes-label" htmlFor="talk-collection">
-                Saved collection
-              </label>
-              <select
-                id="talk-collection"
-                value={data.selectedSetId}
-                onChange={(event) =>
-                  update({ selectedSetId: event.target.value })
-                }
-              >
-                {data.collections.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.title}
-                  </option>
-                ))}
-              </select>
+              <p>Your saved flashcards are available throughout the app.</p>
               <div className="context-words">
                 {data.words.slice(0, 4).map((w) => (
                   <button

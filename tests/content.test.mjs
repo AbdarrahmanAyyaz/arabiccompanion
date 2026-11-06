@@ -75,7 +75,7 @@ test("successful practice advances past the original five and preserves content"
   const content = JSON.stringify(s.entries);
   const first = selectPracticeWords(s);
   for (const e of first) s = { ...s, ...reviewWord(s, e.id, true, 100) };
-  const next = selectPracticeWords(s);
+  const next = selectPracticeWords(s, 5, { now: 101 });
   assert.ok(next.some((e) => !first.some((old) => old.id === e.id)));
   assert.equal(s.reviews, 5);
   assert.equal(JSON.stringify(s.entries), content);

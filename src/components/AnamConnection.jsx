@@ -1,3 +1,4 @@
+import { apiFetch } from "../api.js";
 import React, { useEffect, useId, useRef, useState } from "react";
 import "../anam-connection.css";
 
@@ -47,7 +48,7 @@ export function AnamConnection({ notify, onChange }) {
   useEffect(() => {
     mounted.current = true;
     const controller = new AbortController();
-    fetch("/api/avatar/status", { signal: controller.signal })
+    apiFetch("/api/avatar/status", { signal: controller.signal })
       .then((r) => r.json())
       .then((value) => {
         if (
@@ -90,7 +91,7 @@ export function AnamConnection({ notify, onChange }) {
       label === "Creating" ? 150000 : 25000,
     );
     try {
-      const response = await fetch(path, {
+      const response = await apiFetch(path, {
         method: body === undefined ? "GET" : "POST",
         headers:
           body === undefined ? {} : { "Content-Type": "application/json" },
@@ -137,7 +138,7 @@ export function AnamConnection({ notify, onChange }) {
   }
   async function refreshStatus(signal) {
     signal?.throwIfAborted();
-    const response = await fetch("/api/avatar/status", { signal });
+    const response = await apiFetch("/api/avatar/status", { signal });
     const value = await response.json().catch(() => null);
     if (!response.ok || !value)
       throw new Error("The updated character connection could not be checked.");
@@ -327,7 +328,7 @@ export function AnamConnection({ notify, onChange }) {
         setImage(null);
         imageJob.current++;
         try {
-          const selected = await fetch("/api/avatar/select", {
+          const selected = await apiFetch("/api/avatar/select", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ avatarId: created.id }),

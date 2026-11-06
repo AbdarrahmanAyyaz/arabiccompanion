@@ -9,7 +9,11 @@ import { webcrypto } from "node:crypto";
 const source =
   (await readFile(new URL("../src/voice.js", import.meta.url), "utf8"))
     .replace(
-      /^import[^\n]+\n/,
+      /^import \{ apiFetch \} from "\.\/api\.js";\r?\n/m,
+      "const apiFetch = (...args) => fetch(...args);\n",
+    )
+    .replace(
+      /^import[^\n]+\n/m,
       "const {useCallback,useEffect,useRef,useState}=hooks;\n",
     )
     .replace("export function useTutorVoice", "function useTutorVoice") +

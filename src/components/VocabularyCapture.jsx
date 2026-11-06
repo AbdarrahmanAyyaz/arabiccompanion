@@ -1,3 +1,4 @@
+import { apiFetch } from "../api.js";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Button } from "./ui.jsx";
 import "../capture.css";
@@ -123,7 +124,7 @@ export function VocabularyCapture({ onExtract, notify }) {
       }
       if (controller.signal.aborted)
         throw new DOMException("Cancelled", "AbortError");
-      const response = await fetch(
+      const response = await apiFetch(
         mode === "notion"
           ? "/api/vocabulary/notion-snapshot"
           : "/api/vocabulary/extract",
