@@ -461,6 +461,29 @@ html[data-theme="dark"] .text-chat-page .context-heading {
   background-color: var(--surface-soft);
 }
 
+html[data-theme="dark"] .text-chat-page .mic-button {
+  background-color: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+html[data-theme="dark"] .text-chat-page .mic-button:hover:not(:disabled) {
+  background-color: var(--surface-muted);
+}
+
+html[data-theme="dark"] .text-chat-page .mic-button.listening {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+}
+
+html[data-theme="dark"] .text-chat-page .composer textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+html[data-theme="dark"] .text-chat-page .composer textarea[readonly] {
+  color: var(--muted);
+}
+
 html[data-theme="dark"] .text-chat-page .context-panel textarea,
 html[data-theme="dark"] .text-chat-page .context-panel select {
   background-color: var(--surface-raised);
