@@ -3005,3 +3005,27 @@ main {
   z-index: 1;
   background: #f5f6ef;
 }
+
+/* Global library actions stay separate from the optional source details. */
+.word-card-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.word-card-label {
+  color: var(--muted);
+  font-size: 11px;
+}
+.words-show-more {
+  display: flex;
+  justify-content: center;
+  margin-block: 22px;
+}
+.word-toolbar .filter-tabs {
+  flex-wrap: wrap;
+}
+.empty-state > .button {
+  margin: 5px;
+}

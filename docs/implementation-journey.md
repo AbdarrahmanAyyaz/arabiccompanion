@@ -13,6 +13,7 @@ Version control began with a complete, present-day snapshot of the implemented a
 
 1. `Record implemented Arabic Companion baseline`: coherent implementation as it existed when Git was initialized.
 2. Cleanup: remove unreachable Home/procedural-bird components and their unused Three.js dependency; correct current navigation and character documentation.
+3. Global word library: browse/search pending and accepted words across sources, reveal later results with Show more, and individually save personal flashcards for global recall practice. Source grouping remains internal; choosing cards does not change class context.
 
 Commits use the repository-only author `Codex <codex@local.invalid>` for actual agent-made work, with current timestamps. No historical dates or authorship were invented. No push is authorized by this work.
 

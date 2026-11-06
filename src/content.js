@@ -83,6 +83,31 @@ export function getWords(state, { all = false } = {}) {
     }));
 }
 
+// Browsing includes unaccepted suggestions; practice eligibility remains separate.
+export function getLibraryWords(
+  state,
+  { query = "", filter = "All words" } = {},
+) {
+  const q = normalizeArabic(query);
+  return state.entries
+    .map((entry) => ({
+      ...entry,
+      status: state.progress[entry.id]?.status ?? "New",
+    }))
+    .filter(
+      (entry) =>
+        (filter !== "My flashcards" || accepted(entry)) &&
+        (filter !== "To check" || entry.reviewStatus === "pending") &&
+        (filter !== "Needs review" ||
+          (accepted(entry) && entry.status === "Review")) &&
+        (filter !== "Practiced" ||
+          (accepted(entry) && entry.status === "Practiced")) &&
+        normalizeArabic(
+          `${entry.arabic} ${entry.english} ${entry.root ?? ""} ${entry.lemma ?? ""} ${entry.category ?? ""} ${entry.source?.locator ?? ""} ${entry.usageNotes ?? ""}`,
+        ).includes(q),
+    );
+}
+
 export function getLearningEvidence(state) {
   return {
     vocabularyAnswers: state.reviews,
@@ -107,9 +132,9 @@ export function getLearningEvidence(state) {
   };
 }
 
-export function selectPracticeWords(state, limit = 5) {
+export function selectPracticeWords(state, limit = 5, { all = false } = {}) {
   const priority = { Review: 0, New: 1, Practiced: 2 };
-  return getWords(state)
+  return getWords(state, { all })
     .sort(
       (a, b) =>
         (priority[a.status] ?? 1) - (priority[b.status] ?? 1) ||
@@ -120,8 +145,14 @@ export function selectPracticeWords(state, limit = 5) {
     .slice(0, limit);
 }
 
-export function reviewWord(state, id, remembered, now = Date.now()) {
-  if (!getWords(state).some((w) => w.id === id)) return {};
+export function reviewWord(
+  state,
+  id,
+  remembered,
+  now = Date.now(),
+  { all = false } = {},
+) {
+  if (!getWords(state, { all }).some((w) => w.id === id)) return {};
   return {
     progress: {
       ...state.progress,

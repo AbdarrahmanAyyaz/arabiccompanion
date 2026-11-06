@@ -16,7 +16,7 @@ export function Practice(props) {
           Book 2 grammar review
         </Button>
         <Button variant="secondary" onClick={() => props.navigate("review")}>
-          Review my words
+          Review my flashcards
         </Button>
       </PageTitle>
       <DailyPractice
@@ -30,19 +30,23 @@ export function Practice(props) {
 }
 
 export function WordReview({ data, update, navigate, speak, requestCoaching }) {
-  const [queue, setQueue] = useState(() => selectPracticeWords(data)),
+  const [queue, setQueue] = useState(() =>
+      selectPracticeWords(data, 5, { all: true }),
+    ),
     [index, setIndex] = useState(0),
     [revealed, setRevealed] = useState(false),
     [recalled, setRecalled] = useState(0);
   const word = queue[index];
   function grade(remembered) {
-    update((s) => reviewWord(s, word.id, remembered));
+    update((s) =>
+      reviewWord(s, word.id, remembered, Date.now(), { all: true }),
+    );
     setRecalled((r) => r + (remembered ? 1 : 0));
     setIndex((i) => i + 1);
     setRevealed(false);
   }
   function restart() {
-    setQueue(selectPracticeWords(data));
+    setQueue(selectPracticeWords(data, 5, { all: true }));
     setIndex(0);
     setRevealed(false);
     setRecalled(0);
@@ -52,10 +56,10 @@ export function WordReview({ data, update, navigate, speak, requestCoaching }) {
       <>
         <PageTitle
           title="Your next words are waiting."
-          description="Add or check a few words in this collection before practicing."
+          description="Find a word in your library and choose Make flashcard to practice it here."
         />
         <Button onClick={() => navigate("words")}>
-          Explore this collection
+          Explore my word library
         </Button>
       </>
     );
@@ -84,7 +88,7 @@ export function WordReview({ data, update, navigate, speak, requestCoaching }) {
         <span>
           {index + 1} of {queue.length} words
         </span>
-        <span>From your selected collection</span>
+        <span>From your saved flashcards</span>
       </div>
       <div className="progress-track practice-progress">
         <span style={{ width: `${(index / queue.length) * 100}%` }} />

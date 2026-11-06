@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from "react";
-import { normalizeArabic } from "../data.js";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   approveEntry,
   commitImport,
-  getSelectedCollection,
+  getLibraryWords,
+  getWords,
   prepareImport,
 } from "../content.js";
 import { Arabic, PageTitle, Button } from "../components/ui.jsx";
@@ -34,23 +34,14 @@ export function Words({
   consumeMaterialRequest,
 }) {
   const [query, setQuery] = useState(""),
-    [filter, setFilter] = useState(() =>
-      data.entries.some(
-        (entry) =>
-          entry.reviewStatus === "pending" &&
-          getSelectedCollection(data).entryIds.includes(entry.id),
-      )
-        ? "To check"
-        : "All words",
-    ),
+    [filter, setFilter] = useState("All words"),
     [adding, setAdding] = useState(false),
-    [materialOpen, setMaterialOpen] = useState(
-      () => getSelectedCollection(data).entryIds.length === 0,
-    ),
+    [addSeed, setAddSeed] = useState({ arabic: "", english: "" }),
+    [visibleCount, setVisibleCount] = useState(60),
+    [materialOpen, setMaterialOpen] = useState(false),
     [staged, setStaged] = useState(null),
     [importPayload, setImportPayload] = useState(null),
     [importMethod, setImportMethod] = useState(""),
-    [destinationId, setDestinationId] = useState(""),
     [importError, setImportError] = useState("");
 
   useEffect(() => {
@@ -59,26 +50,29 @@ export function Words({
     consumeMaterialRequest?.();
   }, [materialRequested, consumeMaterialRequest]);
 
-  const collection = getSelectedCollection(data);
-  const pending = data.entries.filter(
-    (w) => collection.entryIds.includes(w.id) && w.reviewStatus === "pending",
+  const pendingCount = data.entries.filter(
+    (entry) => entry.reviewStatus === "pending",
+  ).length;
+  const cardCount = getWords(data, { all: true }).length;
+  const words = useMemo(
+    () => getLibraryWords(data, { query, filter }),
+    [data.entries, data.progress, query, filter],
   );
-  const q = normalizeArabic(query);
-  const words = (filter === "To check" ? pending : data.words).filter(
-    (w) =>
-      (filter !== "Needs review" || w.status === "Review") &&
-      (filter !== "Practiced" || w.status === "Practiced") &&
-      normalizeArabic(
-        `${w.arabic} ${w.english} ${w.root} ${w.category} ${w.source?.locator ?? ""} ${w.usageNotes ?? ""}`,
-      ).includes(q),
-  );
-  const visibleWords = words.slice(0, 60);
+  const visibleWords = words.slice(0, visibleCount);
+  function openWordForm(seed = "") {
+    const value = seed.trim().slice(0, 80);
+    setAddSeed(
+      /\p{Script=Arabic}/u.test(value)
+        ? { arabic: value, english: "" }
+        : { arabic: "", english: value },
+    );
+    setAdding(true);
+  }
   function add(e) {
     e.preventDefault();
     const f = new FormData(e.currentTarget),
       arabic = f.get("arabic").trim().normalize("NFC"),
-      english = f.get("english").trim(),
-      targetId = f.get("collection");
+      english = f.get("english").trim();
     if (!arabic || !english) return;
     if (
       data.entries.some(
@@ -87,7 +81,9 @@ export function Words({
           w.english.toLowerCase() === english.toLowerCase(),
       )
     )
-      return notify("That word and meaning are already in your collection.");
+      return notify(
+        "That word and meaning are already in your library. Find it below to make a flashcard.",
+      );
     const id = crypto.randomUUID();
     update((s) => ({
       entries: [
@@ -109,15 +105,24 @@ export function Words({
           },
         },
       ],
-      collections: s.collections.map((c) =>
-        c.id === targetId ? { ...c, entryIds: [...c.entryIds, id] } : c,
-      ),
-      selectedSetId: targetId,
+      collections: s.collections.some((c) => c.id === "personal")
+        ? s.collections.map((c) =>
+            c.id === "personal" ? { ...c, entryIds: [...c.entryIds, id] } : c,
+          )
+        : [
+            ...s.collections,
+            {
+              id: "personal",
+              title: "My additions",
+              description: "My own practice words",
+              entryIds: [id],
+            },
+          ],
     }));
     setAdding(false);
     setFilter("All words");
-    setQuery("");
-    notify("Your word is ready for personal practice.");
+    setQuery(arabic);
+    notify("Flashcard saved for your personal practice.");
   }
   function clearPreview() {
     setStaged(null);
@@ -130,27 +135,8 @@ export function Words({
     if (!preview.summary) throw new Error(preview.errors.join(" "));
     setImportPayload(payload);
     setImportMethod(method);
-    setDestinationId("");
     setStaged(preview);
     setImportError("");
-  }
-  function changeDestination(event) {
-    const id = event.target.value;
-    setDestinationId(id);
-    const target = data.collections.find((set) => set.id === id);
-    const payload = target
-      ? {
-          ...importPayload,
-          collection: {
-            id: target.id,
-            title: target.title,
-            description: target.description,
-          },
-        }
-      : importPayload;
-    const preview = prepareImport(data, payload);
-    setStaged(preview);
-    setImportError(preview.summary ? "" : preview.errors.join(" "));
   }
   async function previewFile(e) {
     const file = e.target.files?.[0];
@@ -172,13 +158,13 @@ export function Words({
   function importFile() {
     try {
       const patch = commitImport(data, staged);
-      update(patch);
+      update({ ...patch, selectedSetId: data.selectedSetId });
       clearPreview();
       setMaterialOpen(false);
       setFilter("To check");
       setQuery("");
       notify(
-        "Import complete. Check each new entry before using it in practice.",
+        "Words added to your library. Choose Make flashcard on the ones you want to practice.",
       );
     } catch (error) {
       setImportError(error.message);
@@ -189,7 +175,7 @@ export function Words({
     <>
       <PageTitle
         title="Your word library."
-        description="Add, manage and check words here. Choose Practice for exercises."
+        description="Search all your saved words. Make flashcards for the ones you want to practice."
       >
         <div className="words-add-actions">
           <Button
@@ -202,7 +188,7 @@ export function Words({
           </Button>
           <button
             className="text-link"
-            onClick={() => setAdding(!adding)}
+            onClick={() => (adding ? setAdding(false) : openWordForm())}
             aria-expanded={adding}
           >
             {adding ? "Close word form" : "Add a word"}
@@ -210,11 +196,16 @@ export function Words({
         </div>
       </PageTitle>
       {adding && (
-        <form className="add-word-form" onSubmit={add}>
+        <form
+          key={`${addSeed.arabic}:${addSeed.english}`}
+          className="add-word-form"
+          onSubmit={add}
+        >
           <label>
             Arabic word
             <input
               name="arabic"
+              defaultValue={addSeed.arabic}
               lang="ar"
               dir="rtl"
               maxLength={80}
@@ -225,24 +216,16 @@ export function Words({
           </label>
           <label>
             English meaning
-            <input name="english" maxLength={120} required placeholder="word" />
-          </label>
-          <label>
-            Save to collection
-            <select name="collection" defaultValue={collection.id}>
-              {data.collections.map((set) => (
-                <option key={set.id} value={set.id}>
-                  {set.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="review-confirm">
-            <input type="checkbox" required />I have checked this word and its
-            meaning for my practice.
+            <input
+              name="english"
+              defaultValue={addSeed.english}
+              maxLength={120}
+              required
+              placeholder="word"
+            />
           </label>
           <Button type="submit">
-            Save word
+            Make flashcard
             <Icon name="check" />
           </Button>
         </form>
@@ -300,24 +283,6 @@ export function Words({
                   )}
                 </p>
               )}
-              <label className="capture-field words-import-destination">
-                Add to collection
-                <select value={destinationId} onChange={changeDestination}>
-                  <option value="">
-                    {importPayload?.collection.title}{" "}
-                    {data.collections.some(
-                      (set) => set.id === importPayload?.collection.id,
-                    )
-                      ? "(source collection)"
-                      : "(new collection)"}
-                  </option>
-                  {data.collections.map((set) => (
-                    <option key={set.id} value={set.id}>
-                      {set.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
               {!!staged.entries.length && (
                 <div className="words-suggestion-preview">
                   {staged.entries.slice(0, 4).map((entry) => (
@@ -365,88 +330,104 @@ export function Words({
           )}
         </section>
       )}
-      {(pending.length > 0 || filter === "To check") && (
-        <div className="words-review-next">
-          <p>
-            {data.words.length
-              ? `${data.words.length} ${data.words.length === 1 ? "word is" : "words are"} ready for practice. Check the remaining suggestions whenever you’re ready.`
-              : "Check at least one word below to start vocabulary review for this collection."}
-          </p>
-          {data.words.length > 0 && (
-            <Button variant="secondary" onClick={() => navigate("review")}>
-              Practice checked words <Icon name="arrow" />
-            </Button>
-          )}
-        </div>
-      )}
+      <div className="words-review-next">
+        <p>
+          {data.entries.length.toLocaleString()} saved words ·{" "}
+          {cardCount.toLocaleString()} flashcards. Making a flashcard saves it
+          for your personal practice; it does not verify the translation.
+        </p>
+        {cardCount > 0 && (
+          <Button variant="secondary" onClick={() => navigate("review")}>
+            Review my flashcards <Icon name="arrow" />
+          </Button>
+        )}
+      </div>
       <div className="word-toolbar">
         <label className="search-field">
           <Icon name="search" />
           <input
-            aria-label="Search words or a lesson"
+            aria-label="Search all saved words"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search words or a lesson…"
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setVisibleCount(60);
+            }}
+            placeholder="Search all saved words…"
           />
         </label>
         <div className="filter-tabs" aria-label="Filter words">
-          {["All words", "Needs review", "Practiced", "To check"].map((f) => (
+          {[
+            "All words",
+            "My flashcards",
+            "To check",
+            "Needs review",
+            "Practiced",
+          ].map((f) => (
             <button
               key={f}
               aria-pressed={filter === f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f);
+                setVisibleCount(60);
+              }}
             >
               {f}
-              {f === "To check" ? ` (${pending.length})` : ""}
+              {f === "To check" ? ` (${pendingCount})` : ""}
             </button>
           ))}
         </div>
       </div>
-      <p className="muted">
-        {words.length}{" "}
-        {filter === "To check"
-          ? "entries to check"
-          : words.length === 1
-            ? "word ready for practice"
-            : "words ready for practice"}{" "}
-        in {collection.title}.
+      <p className="muted" role="status">
+        {words.length.toLocaleString()}{" "}
+        {words.length === 1 ? "match" : "matches"} in your saved library.
       </p>
       {words.length ? (
         <>
           {words.length > visibleWords.length && (
             <p className="muted words-results-limit" role="status">
-              Showing {visibleWords.length} of {words.length} matches. Search
-              words or a lesson to narrow the list.
+              Showing {visibleWords.length.toLocaleString()} of{" "}
+              {words.length.toLocaleString()} matches.
             </p>
           )}
           <div className="word-grid">
             {visibleWords.map((w) => (
               <div key={w.id}>
-                <WordTile
-                  word={w}
-                  data={data}
-                  speak={speak}
-                  expanded={filter === "To check"}
-                />
-                {filter === "To check" && (
-                  <form
-                    className="entry-approval"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      update((s) => approveEntry(s, w.id));
-                      notify("Ready for your personal practice.");
-                    }}
-                  >
-                    <label>
-                      <input type="checkbox" required />I checked the Arabic,
-                      meaning, and example.
-                    </label>
-                    <Button type="submit">Use for my practice</Button>
-                  </form>
-                )}
+                <WordTile word={w} data={data} speak={speak} expanded={false} />
+                <div className="entry-approval">
+                  {w.reviewStatus === "pending" ? (
+                    <>
+                      <span className="word-card-label">
+                        Suggestion · not a flashcard yet
+                      </span>
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          update((s) => approveEntry(s, w.id));
+                          notify("Flashcard saved for your personal practice.");
+                        }}
+                      >
+                        Make flashcard <Icon name="plus" size={16} />
+                      </Button>
+                    </>
+                  ) : (
+                    <span className="word-card-saved">
+                      <Icon name="check" size={16} /> Flashcard saved
+                    </span>
+                  )}
+                </div>
               </div>
             ))}
           </div>
+          {words.length > visibleWords.length && (
+            <div className="words-show-more">
+              <Button
+                variant="secondary"
+                onClick={() => setVisibleCount((count) => count + 60)}
+              >
+                Show more words
+              </Button>
+            </div>
+          )}
         </>
       ) : (
         <div className="empty-state">
@@ -460,9 +441,12 @@ export function Words({
           </h2>
           <p>
             {query
-              ? "Try another spelling or ask Noor for an AI explanation. Check the explanation before adding a word to your collection."
-              : "Add words or choose another collection to get started."}
+              ? "This searches your saved library, not every Arabic word. Add your own word and meaning, or ask Noor for an explanation."
+              : "Add words to your library, or choose All words to browse suggestions."}
           </p>
+          {query.trim() && (
+            <Button onClick={() => openWordForm(query)}>Add this word</Button>
+          )}
           {query.trim() && (
             <Button onClick={() => requestLookup(query)}>
               Ask Noor about this word

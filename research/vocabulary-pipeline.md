@@ -4,13 +4,13 @@
 
 ## Current contract
 
-Content entries have stable IDs for a particular form/meaning, source locators, review state and optional lemmas/forms. Collections select the same entries for Words, Practice and tutor retrieval. Learner recall status, count and last-review time are stored separately by entry ID. Root families and loose search keys never identify a sense.
+Content entries have stable IDs for a particular form/meaning, source locators, review state and optional lemmas/forms. Collections retain source grouping and stable identities internally. Words browses all saved entries, including pending suggestions; flashcard review uses accepted entries globally. Existing selected-class APIs remain available for contextual lesson compatibility. Learner recall status, count and last-review time are stored separately by entry ID. Root families and loose search keys never identify a sense.
 
 The initial 12 records are AI-reviewed adaptations of class notes, with original practice examples. This is not human linguistic certification or a complete textbook import. Al-Bustan remains an acquired scan reference; no full OCR has been run.
 
 ## Local JSON import
 
-See [the downloadable example](../public/vocabulary-import-example.json). In My words, import a UTF-8 JSON file, examine the reconciled counts, then commit the preview. New records remain pending; individually check Arabic, meaning and example before choosing to use each in practice. A review decision is personal acceptance, not a claim that a publisher or teacher approved the entry.
+See [the downloadable example](../public/vocabulary-import-example.json). In My words, import a UTF-8 JSON file, examine the reconciled counts, then commit the preview. New records remain pending; inspect the visible Arabic and meaning, then choose Make flashcard on the individual words you want for personal practice. Source details and examples remain inspectable. A review decision is personal acceptance, not a claim that a publisher or teacher approved the entry.
 
 Required envelope: `version: 1`, `source: {id, title, url}`, `collection: {id, title, description?}`, and `entries`. Each entry requires stable `id`, `arabic`, `english`, and `locator` (or `source.locator`). Optional `root`, `example`, `translation`, `category`, `lemma`, `partOfSpeech`, `usageNotes`, and `forms: [{arabic, label}]` are preserved. Source `license`, `attribution`, `revision`, and `acquiredAt` are retained when supplied. Keep source IDs and locators stable between imports.
 

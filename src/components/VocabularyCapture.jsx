@@ -218,7 +218,7 @@ export function VocabularyCapture({ onExtract, notify }) {
         </div>
         {mode !== "notion" && (
           <label className="capture-field">
-            Collection or lesson title <span>(optional)</span>
+            Lesson or source title <span>(optional)</span>
             <input
               value={title}
               onChange={(event) => setTitle(event.target.value)}

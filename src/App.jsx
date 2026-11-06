@@ -539,7 +539,7 @@ export function App() {
               </div>
             </section>
           )}
-          {["words", "review", "lesson"].includes(view) && (
+          {view === "lesson" && (
             <section
               className="collection-picker"
               aria-label="Your current vocabulary collection"
@@ -562,11 +562,9 @@ export function App() {
             </section>
           )}
           {view === "practice" && <Practice {...props} />}
-          {view === "review" && (
-            <WordReview key={data.selectedSetId} {...props} />
-          )}
+          {view === "review" && <WordReview {...props} />}
           {view === "talk" && <Talk {...props} />}
-          {view === "words" && <Words key={data.selectedSetId} {...props} />}
+          {view === "words" && <Words {...props} />}
           {view === "lesson" && <Lesson key={data.selectedSetId} {...props} />}
           {view === "settings" && <Settings {...props} />}
           {view === "verbs" && <Verbs {...props} />}

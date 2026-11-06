@@ -43,8 +43,8 @@ export function WordTile({ word, data, speak, expanded = false }) {
             {word.reviewStatus === "ai-reviewed"
               ? "AI-reviewed starter · not human verified"
               : word.reviewStatus === "personal"
-                ? "Checked for personal practice"
-                : "Imported · not approved for practice"}
+                ? "Saved for personal practice"
+                : "Imported suggestion · not a flashcard"}
           </p>
           {word.lemma && (
             <p>

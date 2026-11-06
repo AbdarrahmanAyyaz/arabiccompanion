@@ -4,6 +4,7 @@ import { defaults } from "../src/storage.js";
 import {
   createCatalog,
   getWords,
+  getLibraryWords,
   getSelectedCollection,
   selectPracticeWords,
   reviewWord,
@@ -207,4 +208,65 @@ test("relevant tutor metadata has a UTF-8 budget even for large Arabic entries",
   assert.equal(context[0].id, "budget:69");
   assert.ok(new TextEncoder().encode(JSON.stringify(context)).length <= 24000);
   assert.ok(context[0].forms.length > 0);
+});
+
+test("the saved library includes pending words across collections beyond the first 60", () => {
+  const s = defaults();
+  const suggestions = Array.from({ length: 70 }, (_, i) => ({
+    ...s.entries[0],
+    id: `library:${i}`,
+    arabic: `كَلِمَةٌ ${i}`,
+    english: `library suggestion ${i}`,
+    reviewStatus: "pending",
+  }));
+  s.entries.push(...suggestions);
+  s.collections.push({
+    id: "other",
+    title: "Other source",
+    entryIds: suggestions.map((e) => e.id),
+  });
+  const before = JSON.stringify(s);
+  assert.equal(getLibraryWords(s).length, s.entries.length);
+  assert.equal(getLibraryWords(s, { filter: "To check" }).length, 70);
+  assert.equal(
+    getLibraryWords(s, { query: "library suggestion 69" })[0].id,
+    "library:69",
+  );
+  assert.equal(getLibraryWords(s, { query: "كلمة 69" })[0].id, "library:69");
+  assert.equal(getLibraryWords(s, { filter: "My flashcards" }).length, 12);
+  assert.equal(JSON.stringify(s), before);
+});
+
+test("an individually saved card is globally reviewable without changing class selection", () => {
+  let s = defaults();
+  const selected = s.selectedSetId;
+  const stage = prepareImport(s, payload());
+  s = { ...s, ...commitImport(s, stage), selectedSetId: selected };
+  assert.deepEqual(reviewWord(s, "fixture:flag", true, 100, { all: true }), {});
+  s = { ...s, ...approveEntry(s, "fixture:flag") };
+  assert.equal(s.selectedSetId, selected);
+  assert.equal(
+    s.entries.find((e) => e.id === "fixture:knowledge").reviewStatus,
+    "pending",
+  );
+  assert.ok(!getWords(s).some((e) => e.id === "fixture:flag"));
+  assert.ok(
+    selectPracticeWords(s, 100, { all: true }).some(
+      (e) => e.id === "fixture:flag",
+    ),
+  );
+  s = { ...s, ...reviewWord(s, "fixture:flag", false, 100, { all: true }) };
+  assert.equal(s.reviews, 1);
+  assert.equal(s.progress["fixture:flag"].status, "Review");
+  assert.equal(selectPracticeWords(s, 5, { all: true })[0].id, "fixture:flag");
+  assert.equal(
+    getLibraryWords(s, { filter: "Needs review" })[0].id,
+    "fixture:flag",
+  );
+  assert.equal(s.selectedSetId, selected);
+  assert.deepEqual(
+    reviewWord(s, "fixture:knowledge", true, 101, { all: true }),
+    {},
+  );
+  assert.deepEqual(reviewWord(s, "fixture:flag", true, 101), {});
 });
