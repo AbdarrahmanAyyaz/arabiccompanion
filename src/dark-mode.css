@@ -478,6 +478,58 @@ html[data-theme="dark"] .live-screen {
   --live-clay: #9f583f;
 }
 
+html[data-theme="dark"] .live-mode-choice legend,
+html[data-theme="dark"] .live-mode-choice label:has(input:disabled),
+html[data-theme="dark"] .live-portrait-empty p,
+html[data-theme="dark"] .live-portrait-empty a,
+html[data-theme="dark"] .live-after-intro,
+html[data-theme="dark"] .live-recent button span:last-child {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .live-error {
+  color: var(--danger-text);
+}
+
+html[data-theme="dark"] .live-recent li + li,
+html[data-theme="dark"] .live-transcript li + li {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .live-mode-choice input[type="radio"] {
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid #87948b;
+  border-radius: 50%;
+  background-color: var(--surface-raised);
+  accent-color: var(--accent);
+}
+
+html[data-theme="dark"] .live-mode-choice input[type="radio"]:checked {
+  background-image: radial-gradient(
+    circle,
+    var(--accent) 0 4px,
+    transparent 4.5px
+  );
+}
+
+html[data-theme="dark"] .live-mode-choice input[type="radio"]:focus-visible {
+  outline: 2px solid #a3cda7;
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  html[data-theme="dark"] .live-mode-choice input[type="radio"] {
+    appearance: auto;
+    accent-color: auto;
+    background: Canvas;
+  }
+}
+
 html[data-theme="dark"] .live-portrait-arch {
   background: radial-gradient(
     ellipse at 50% 45%,
