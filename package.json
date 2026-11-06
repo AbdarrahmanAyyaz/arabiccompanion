@@ -13,8 +13,7 @@
   "dependencies": {
     "@anam-ai/js-sdk": "4.29.1",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "three": "^0.187.0"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "prettier": "^3.9.10",

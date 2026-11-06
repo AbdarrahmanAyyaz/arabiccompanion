@@ -29,7 +29,7 @@ Settings includes a private Gemini voice field. Both current `AQ.` authorization
 
 Without a configured dedicated service, voice uses the browser and is labelled accordingly. Gemini failures stay explicit. Microphone recordings are limited to one minute, sent for verbatim transcription, and returned as an editable draft; they never auto-send or score pronunciation. Audio and keys stay out of learning-data exports.
 
-The earlier bird prototype component uses Three.js with listening, thinking and speaking states. Its mouth can follow actual audio amplitude and optional facial-shape inputs. It does not supply the new princess character or production phoneme/viseme articulation. See [advanced avatar research and synchronization limits](research/voice-avatar-options.md).
+The earlier procedural bird prototype has been retired. The current original princess uses Anam streamed animation, not a downloadable facial rig. See [advanced avatar research and synchronization limits](research/voice-avatar-options.md).
 
 ### Separate live conversations
 
@@ -47,13 +47,13 @@ Choose **Load my Anam avatars**, select a character, and click **Use selected av
 
 The default preserve mode needs an opaque, static, 8-bit RGB/RGBA PNG of exactly 1152 × 1152 pixels, without EXIF metadata, up to 4.5 MB. **Allow Anam to adjust this image for animation** explicitly enables its automatic processing, which can change appearance. Anam stores uploaded custom-avatar assets; disabling call recordings does not delete the source character image. Human-like facial compatibility and available creation capacity still apply. See [Anam’s image requirements](https://anam.ai/docs/personas/avatars/custom-avatars).
 
-In **Live conversation**, choose **Animated Noor** and start the call. Gemini remains the voice and conversation engine; Anam receives its generated PCM24k speech and returns synchronized audio/video. The app requests a config-bound token valid for one start within two minutes, disables Anam recordings and transcripts, and defaults to a three-minute animated call. Anam account limits and usage apply separately from Gemini billing. **Voice-only** is an explicit alternative; avatar failures never silently switch modes. Real character appearance, Arabic mouth movement and microphone quality still require a user-led live test.
+In **Live conversation**, choose **Animated Noor** and start the call. Gemini remains the voice and conversation engine; Anam receives its generated PCM24k speech and returns synchronized audio/video. The app requests a config-bound token valid for one start within two minutes, disables Anam recordings and transcripts, and defaults to a three-minute animated call. Anam account limits and usage apply separately from Gemini billing. **Voice-only** is an explicit alternative; avatar failures never silently switch modes. Recorded Anam output has been inspected for character appearance, mouth/head movement and interruption behavior. This does not establish phoneme-perfect alignment; physical microphone and echo-cancellation quality still require a user-led call.
 
 For server configuration, use `ANAM_API_KEY`, `ANAM_AVATAR_ID`, and `ANAM_AVATAR_MODEL=cara-4.1-express`. Optional `ANAM_MAX_SESSION_SECONDS` accepts 30–600 seconds and defaults to 180; the service plan may enforce a lower limit. Manual `.env` edits require a restart. The integration uses `POST /api/connection/anam`, avatar metadata/list/select/create routes under `/api/avatar/`, and `POST /api/avatar/session`; permanent credentials are sent only from the server to Anam.
 
 ## Included
 
-- A focused Home screen, guided daily practice, word recall, conversation, searchable vocabulary, and preferences. Journey has been removed; old links return Home.
+- A Practice landing page, guided daily practice, word recall, conversation, searchable vocabulary, and preferences. Legacy Home and Journey links return to Practice.
 - An original companion, Noor, with a separate animated live-conversation screen and reduced-motion support.
 - Twelve AI-reviewed starter entries adapted from learning notes, with lemmas, forms, usage notes, and per-entry sources. AI review is distinguished from human verification.
 - Daily practice adapts a pronoun/past/present/command round to actual practice results, persists progress, and prepares a speaking prompt using the forms just checked. Word review is separate at `#review`.
