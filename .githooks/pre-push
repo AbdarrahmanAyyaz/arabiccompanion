@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+head=$(git rev-parse HEAD)
+check=false
+
+while read -r local_ref local_oid remote_ref _remote_oid; do
+  [ "$local_ref" = "(delete)" ] && continue
+  candidate=$(git rev-parse --verify "$local_oid^{commit}" 2>/dev/null || true)
+  if [ "$candidate" != "$head" ]; then
+    printf '%s\n' "Check out the commit for $remote_ref and push it separately so the check builds the right code." >&2
+    exit 1
+  fi
+  check=true
+done
+
+[ "$check" = true ] || exit 0
+
+runtime=$(git config --get arabiccompanion.node || true)
+runtime=${runtime:-node}
+if ! command -v "$runtime" >/dev/null 2>&1; then
+  printf '%s\n' "Install Node or set arabiccompanion.node in your local Git config." >&2
+  exit 1
+fi
+
+set -- --committed
+if [ "$(git config --bool --get arabiccompanion.pushTests || true)" = true ]; then
+  set -- "$@" --tests
+fi
+ARABIC_COMPANION_PUSH_HEAD="$head" exec "$runtime" "$root/scripts/push-readiness.mjs" "$@"

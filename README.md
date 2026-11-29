@@ -100,6 +100,17 @@ Version 1 saves migrate with an exact local backup. Corrupt or unsupported saves
 
 ## Validation
 
+Run `node scripts/push-readiness.mjs` to check the branch diff, enforce the
+project’s ignored file rules, and build a temporary copy of the production assets.
+Add `--committed` to require a clean working tree and `--tests` to include the
+existing suite.
+
+To run the same check automatically before a Git push, activate the repository
+hook with `git config --local core.hooksPath .githooks`. It builds the checked out
+commit. If Node is outside your shell path, set `arabiccompanion.node` in local
+Git config to its absolute path. Set `arabiccompanion.pushTests true` in local Git
+config to include the suite on every push.
+
 ```sh
 pnpm check
 pnpm build

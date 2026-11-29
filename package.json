@@ -9,6 +9,7 @@
     "build:hosted": "node scripts/build-hosted.mjs",
     "preview": "node server.mjs --production",
     "local": "node scripts/start-local.mjs",
+    "ready:push": "node scripts/push-readiness.mjs",
     "check": "node --test tests/*.test.mjs"
   },
   "dependencies": {
