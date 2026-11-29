@@ -21,15 +21,16 @@ import { Verbs } from "./pages/Verbs.jsx";
 import { useTutorVoice } from "./voice.js";
 import { useAccountSync } from "./account-sync.js";
 import { defaultWordScope, notionVocabularyId } from "./word-organization.js";
-const LiveConversation = React.lazy(
-  () => import("./pages/LiveConversation.jsx"),
-);
+const liveEnabled = import.meta.env.VITE_ENABLE_LIVE !== "false";
+const LiveConversation = liveEnabled
+  ? React.lazy(() => import("./pages/LiveConversation.jsx"))
+  : null;
 
 const nav = [
   ["practice", "leaf", "Practice"],
   ["words", "book", "Words"],
   ["talk", "chat", "Chat"],
-  ["live", "phone", "Live"],
+  ...(liveEnabled ? [["live", "phone", "Live"]] : []),
 ];
 const practiceViews = new Set(["practice", "verbs", "review", "lesson"]);
 const isNavActive = (id, view) =>
@@ -518,7 +519,7 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
       </button>
     </aside>
   );
-  if (view === "live")
+  if (liveEnabled && view === "live")
     return (
       <div className="live-app">
         {crossTabWarning}

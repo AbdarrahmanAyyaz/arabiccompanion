@@ -2,7 +2,10 @@ import { build } from "vite";
 import { readdir, readFile, writeFile, mkdir, cp } from "node:fs/promises";
 import path from "node:path";
 
-await build();
+const hostedDefine = {
+  "import.meta.env.VITE_ENABLE_LIVE": JSON.stringify("false"),
+};
+await build({ define: hostedDefine });
 const assets = {};
 const types = {
   ".html": "text/html;charset=utf-8",
@@ -34,6 +37,7 @@ await writeFile(
   `export default ${JSON.stringify(assets)};\n`,
 );
 await build({
+  define: hostedDefine,
   build: {
     ssr: "cloud/worker.mjs",
     outDir: "dist/server",

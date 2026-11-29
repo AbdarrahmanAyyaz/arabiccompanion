@@ -11,18 +11,6 @@ import {
   synthesizeSpeech,
   transcribeSpeech,
 } from "../voice-provider.mjs";
-import {
-  getLiveConfig,
-  getLiveStatus,
-  createLiveSession,
-  lookupLiveContext,
-  buildLiveReview,
-} from "../live-provider.mjs";
-import {
-  getAnamConfig,
-  getAnamStatus,
-  createAnamSession,
-} from "../anam-provider.mjs";
 import { extractVocabulary } from "../vocabulary-extraction.mjs";
 import { selectNotionExcerpts } from "../notion-context.mjs";
 import {
@@ -88,6 +76,13 @@ export async function handleHostedRequest(
 ) {
   const url = new URL(request.url),
     path = url.pathname;
+  // Hosted v1 deliberately excludes Live and avatar endpoints. Guard before
+  // provider setup so a direct API request cannot start billable voice work.
+  if (path.startsWith("/api/live/") || path.startsWith("/api/avatar/"))
+    return json(
+      { error: "Live conversations are not included in the hosted version." },
+      404,
+    );
   // Regular app authentication (for example Clerk) is intentionally deferred.
   // Gateway headers and client-provided IDs are never authentication.
   const identity = authenticate ? await authenticate(request, env) : null;
@@ -230,9 +225,7 @@ export async function handleHostedRequest(
       return json({ revision: saved.revision, updatedAt: saved.updatedAt });
     }
     const provider = getProviderConfig(env),
-      voice = getVoiceConfig(env),
-      live = getLiveConfig(env),
-      avatar = getAnamConfig(env);
+      voice = getVoiceConfig(env);
     if (request.method === "GET") {
       if (path === "/api/status")
         return json(
@@ -240,10 +233,6 @@ export async function handleHostedRequest(
         );
       if (path === "/api/voice/status")
         return json(await getVoiceStatus(voice, { signal: request.signal }));
-      if (path === "/api/live/status")
-        return json(await getLiveStatus(live, { signal: request.signal }));
-      if (path === "/api/avatar/status")
-        return json(await getAnamStatus(avatar, { signal: request.signal }));
       if (path === "/api/vocabulary/notion-snapshot")
         return json(
           {
@@ -268,10 +257,6 @@ export async function handleHostedRequest(
       "/api/chat",
       "/api/voice/synthesize",
       "/api/voice/transcribe",
-      "/api/live/session",
-      "/api/live/context",
-      "/api/live/review",
-      "/api/avatar/session",
       "/api/vocabulary/extract",
     ];
     if (request.method !== "POST" || !allowed.includes(path))
@@ -288,10 +273,6 @@ export async function handleHostedRequest(
       return json(await synthesizeSpeech(voice, body, options));
     if (path === "/api/voice/transcribe")
       return json(await transcribeSpeech(voice, body, options));
-    if (path === "/api/live/session")
-      return json(await createLiveSession(live, body, options));
-    if (path === "/api/avatar/session")
-      return json(await createAnamSession(avatar, body, options));
     if (path === "/api/vocabulary/extract")
       return json(await extractVocabulary(provider, body, options));
     const saved = await readAccountState(env.DB, userId);
@@ -306,12 +287,7 @@ export async function handleHostedRequest(
         },
         query,
       );
-    if (path === "/api/live/context")
-      return json(
-        await lookupLiveContext(body, { ...options, loadExcerpts: excerpts }),
-      );
-    const chat =
-      path === "/api/live/review" ? buildLiveReview(body) : validateChat(body);
+    const chat = validateChat(body);
     chat.sourceNotes = excerpts(chat.messages.at(-1).content);
     return json(await generateReply(provider, chat, options));
   } catch (error) {
