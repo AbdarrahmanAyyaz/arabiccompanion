@@ -143,6 +143,56 @@ test("repeat import preserves user approval and progress without duplicating ent
     "personal",
   );
 });
+test("matching imports add missing details to suggestions and keep vowelled senses and flashcards separate", () => {
+  const input = payload();
+  const seed = defaults();
+  const firstImport = payload();
+  firstImport.source.id = "existing-source";
+  firstImport.collection = { id: "saved-words", title: "Saved words" };
+  firstImport.entries = [{ ...firstImport.entries[1], id: "saved-flag" }];
+  const state = {
+    ...seed,
+    ...commitImport(seed, prepareImport(seed, firstImport)),
+  };
+  const flag = state.entries.find((entry) => entry.id === "saved-flag");
+  input.matchExisting = "word-and-meaning";
+  const incomingFlag = input.entries.find((entry) => entry.english === "flag");
+  incomingFlag.example = "هَذَا عَلَمٌ.";
+  incomingFlag.translation = "This is a flag.";
+  incomingFlag.forms = [{ arabic: "أَعْلَامٌ", label: "Plural" }];
+  input.entries.push({
+    ...input.entries[0],
+    id: "fixture:existing-flashcard",
+    arabic: state.entries[0].arabic,
+    english: state.entries[0].english,
+    example: "Unreviewed alternate example",
+  });
+  const preview = prepareImport(state, input);
+  assert.equal(preview.summary.enriched, 1);
+  assert.equal(preview.summary.new, 1);
+  const next = { ...state, ...commitImport(state, preview) };
+  assert.equal(next.entries[0], state.entries[0]);
+  const savedFlag = next.entries.find((entry) => entry.id === flag.id);
+  assert.equal(savedFlag.example, incomingFlag.example);
+  assert.equal(savedFlag.reviewStatus, "pending");
+  assert.equal(savedFlag.source.id, flag.source.id);
+  assert.equal(
+    savedFlag.source.detailsFrom,
+    "Authored test fixture · record 2",
+  );
+  assert.ok(
+    getLibraryWords(next, { query: "أعلام" }).some(
+      (entry) => entry.id === flag.id,
+    ),
+  );
+  assert.ok(next.entries.some((entry) => entry.english === "knowledge"));
+  const repeat = prepareImport(next, input);
+  assert.equal(repeat.summary.enriched, 0);
+  assert.equal(repeat.summary.new, 0);
+  assert.equal(prepareImport(next, firstImport).summary.unchanged, 1);
+  firstImport.entries[0].example = "Different example in the original source";
+  assert.equal(prepareImport(next, firstImport).summary.conflict, 1);
+});
 test("conflicts, malformed records and repeated IDs reconcile without replacing content", () => {
   let s = defaults();
   s = { ...s, ...commitImport(s, prepareImport(s, payload())) };

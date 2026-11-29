@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateChat, previewReply } from "./tutor.mjs";
 import { getNotionExcerpts } from "./notion-context.mjs";
+import { readLocalWordStudy } from "./local-word-study.mjs";
 import {
   getLiveConfig,
   getLiveStatus,
@@ -56,6 +57,7 @@ try {
   if (e.code !== "ENOENT") throw e;
 }
 const root = path.dirname(fileURLToPath(import.meta.url));
+const privateData = path.join(root, "data/private");
 const production = process.argv.includes("--production");
 const port = Number(process.env.PORT || 5173);
 let provider = getProviderConfig();
@@ -503,15 +505,41 @@ const server = http.createServer(async (req, res) => {
         }
       }
       if (
+        url.pathname === "/api/grammar/class-reference" &&
+        req.method === "GET"
+      ) {
+        try {
+          const reference = JSON.parse(
+            await readFile(
+              path.join(root, "data/private/silsilat-grammar-reference.json"),
+              "utf8",
+            ),
+          );
+          return json(res, 200, reference);
+        } catch (error) {
+          if (error.code === "ENOENT")
+            return json(res, 404, {
+              error:
+                "The class grammar reference is unavailable on this device.",
+            });
+          throw error;
+        }
+      }
+      if (
+        url.pathname === "/api/vocabulary/study-details" &&
+        req.method === "GET"
+      ) {
+        const study = await readLocalWordStudy(privateData);
+        return json(res, 200, { version: 1, entries: study.index });
+      }
+      if (
         url.pathname === "/api/vocabulary/notion-snapshot" &&
         req.method === "GET"
       ) {
         try {
-          const snapshot = JSON.parse(
-            await readFile(
-              path.join(root, "data/private/notion-vocabulary-snapshot.json"),
-              "utf8",
-            ),
+          const study = await readLocalWordStudy(privateData);
+          const snapshot = study.snapshot ?? JSON.parse(
+            await readFile(path.join(privateData, "notion-vocabulary-snapshot.json"), "utf8"),
           );
           return json(res, 200, snapshot);
         } catch (error) {

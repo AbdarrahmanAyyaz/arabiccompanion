@@ -19,6 +19,10 @@ test("tutor retrieves the curated weak command and personal endings when relevan
   assert.equal(wish.verbs.length, 1);
   const writing = retrieveGrammarContext("ما الفرق بين كَتَبْتُ وكَتَبْتَ؟");
   assert.equal(writing.verbs[0].past.ana, "كَتَبْتُ");
+  const making = retrieveGrammarContext(
+    "ما فعل الأمر من جَعَلَ للمخاطبة المفردة؟",
+  );
+  assert.equal(making.verbs[0].commands.anti, "اِجْعَلِي");
   assert.equal(retrieveGrammarContext("ما معنى علم؟"), null);
 });
 
@@ -42,7 +46,7 @@ test("reviewed paradigms cover persons but commands apply only to second person"
     assert.equal(v.imperatives.anta, v.imperative);
     assert.ok(v.source.locator && v.reviewStatus === "ai-reviewed");
   }
-  assert.equal(verbLessons.length, 8);
+  assert.equal(verbLessons.length, 12);
   assert.equal(getEligiblePronouns("past").length, 6);
   assert.equal(getEligiblePronouns("imperative").length, 2);
   assert.equal(getEligiblePronouns("imperative", "all").length, 5);
@@ -71,6 +75,11 @@ test("class-note vowel patterns remain distinct, including first person prefixes
     verbLessons.find((v) => v.id === "feel").pattern.startsWith("Form I ·"),
     true,
   );
+  const jaala = verbLessons.find((verb) => verb.id === "jaala");
+  assert.equal(jaala.past.ana, "جَعَلْتُ");
+  assert.equal(jaala.presentForms.ana, "أَجْعَلُ");
+  assert.equal(jaala.imperatives.anta, "اِجْعَلْ");
+  assert.equal(jaala.imperatives.anti, "اِجْعَلِي");
 });
 test("mixed sessions include each form and never invent impossible commands", () => {
   for (let i = 0; i < 20; i++) {

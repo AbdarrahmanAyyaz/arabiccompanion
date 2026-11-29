@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Arabic, Button, PageTitle } from "../components/ui.jsx";
 import { Icon } from "../icons.jsx";
 import { Book2Practice } from "../components/Book2Practice.jsx";
+import { ClassGrammarReference } from "../components/ClassGrammarReference.jsx";
 import { book2GrammarTopics } from "../book2-grammar-data.js";
 import { displayArabic } from "../data.js";
 import {
@@ -48,7 +49,7 @@ const tenses = [
 const pronounLabel = (pronoun) =>
   pronoun?.arabic ?? pronoun?.label ?? pronoun?.id ?? "";
 
-export function Verbs({ data, update, speak, navigate }) {
+export function Verbs({ data, update, speak, navigate, grammarTopic }) {
   const [topic, setTopic] = useState("book2");
   const [verbId, setVerbId] = useState(verbLessons[0]?.id ?? ""),
     [view, setView] = useState("learn"),
@@ -149,11 +150,20 @@ export function Verbs({ data, update, speak, navigate }) {
           <Arabic>الضَّمَائِر</Arabic>
           <span>Pronouns</span>
         </button>
+        <button
+          aria-pressed={topic === "class-reference"}
+          onClick={() => setTopic("class-reference")}
+        >
+          <Arabic>مَرْجِعُ النَّحْوِ</Arabic>
+          <span>Class reference</span>
+        </button>
       </div>
       {topic === "book2" ? (
-        <Book2Practice data={data} update={update} speak={speak} />
+        <Book2Practice data={data} update={update} speak={speak} initialTopic={grammarTopic} />
       ) : topic === "pronouns" ? (
         <PronounPanel data={data} update={update} speak={speak} />
+      ) : topic === "class-reference" ? (
+        <ClassGrammarReference />
       ) : (
         <>
           <section
@@ -599,14 +609,16 @@ export function Verbs({ data, update, speak, navigate }) {
           )}
         </>
       )}
-      <p className="verbs-source-note">
-        {topic === "book2"
-          ? `AI-reviewed Book 2 practice · ${book2GrammarTopics.length} topics · ${book2GrammarTopics.reduce((count, item) => count + item.exercises.length, 0)} questions adapted from your Notion notes.`
-          : topic === "verbs"
-            ? `AI-reviewed fuṣḥā starter practice · ${verbLessons.length} verbs, with common and irregular patterns.`
-            : "Independent personal pronouns · Start with common pronouns or review them all."}{" "}
-        Listening uses your selected voice.
-      </p>
+      {topic !== "class-reference" && (
+        <p className="verbs-source-note">
+          {topic === "book2"
+            ? `AI-reviewed Book 2 practice · ${book2GrammarTopics.length} topics · ${book2GrammarTopics.reduce((count, item) => count + item.exercises.length, 0)} questions based on your class notes and grammar supplements.`
+            : topic === "verbs"
+              ? `AI-reviewed fuṣḥā starter practice · ${verbLessons.length} verbs, with common and irregular patterns.`
+              : "Independent personal pronouns · Start with common pronouns or review them all."}{" "}
+          Listening uses your selected voice.
+        </p>
+      )}
       <button className="text-link" onClick={() => navigate("words")}>
         Back to my words
         <Icon name="arrow" size={15} />

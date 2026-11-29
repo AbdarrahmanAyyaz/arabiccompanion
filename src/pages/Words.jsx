@@ -2,14 +2,22 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   approveEntry,
   commitImport,
+  filterLibraryWords,
   getLibraryWords,
-  getWords,
   prepareImport,
 } from "../content.js";
 import { Arabic, PageTitle, Button } from "../components/ui.jsx";
 import { WordTile } from "../components/WordTile.jsx";
 import { VocabularyCapture } from "../components/VocabularyCapture.jsx";
 import { Icon } from "../icons.jsx";
+import {
+  defaultWordScope,
+  lessonMaterials,
+  matchesWordStudy,
+  studyGroups,
+  studyLessonLabel,
+  studyTypes,
+} from "../word-organization.js";
 
 function readableDate(value) {
   const date = new Date(value);
@@ -29,16 +37,19 @@ export function Words({
   notify,
   speak,
   requestLookup,
-  navigate,
+  openGrammar,
+  openVerbStudy,
   materialRequested,
   consumeMaterialRequest,
   wordFormRequested,
   consumeWordFormRequest,
   startWordReview,
+  studyLoading,
+  wordScope,
+  setWordScope,
 }) {
-  const [query, setQuery] = useState(""),
-    [filter, setFilter] = useState("All words"),
-    [adding, setAdding] = useState(false),
+  const { query, filter, group, lesson, topic, material, wordType } = wordScope;
+  const [adding, setAdding] = useState(false),
     [addSeed, setAddSeed] = useState({ arabic: "", english: "" }),
     [visibleCount, setVisibleCount] = useState(60),
     [materialOpen, setMaterialOpen] = useState(false),
@@ -62,12 +73,64 @@ export function Words({
   const pendingCount = data.entries.filter(
     (entry) => entry.reviewStatus === "pending",
   ).length;
-  const cardCount = getWords(data, { all: true }).length;
+  const allWords = useMemo(() => getLibraryWords(data), [data]);
+  const organizationOptions = useMemo(() => {
+    const groups = new Set(group === "all" ? [] : [group]);
+    const lessons = new Set(lesson === "all" ? [] : [Number(lesson)]);
+    const topics = new Set(topic === "all" ? [] : [topic]);
+    const materials = new Set(material === "all" ? [] : [material]);
+    const types = new Set(wordType === "all" ? [] : [wordType]);
+    for (const word of allWords) {
+      for (const placement of word.study.placements) {
+        groups.add(placement.group);
+        if (placement.group !== group) continue;
+        if (placement.lesson) lessons.add(placement.lesson);
+        if (placement.topic) topics.add(placement.topic);
+        if (
+          placement.kind &&
+          (lesson === "all" || placement.lesson === Number(lesson))
+        ) {
+          materials.add(placement.kind);
+        }
+      }
+      if (matchesWordStudy(word.study, { group, lesson, topic, material }))
+        types.add(word.study.type);
+    }
+    return {
+      groups: Object.entries(studyGroups).filter(([value]) =>
+        groups.has(value),
+      ),
+      lessons: [...lessons].sort((a, b) => a - b),
+      topics: [...topics].sort((a, b) => a.localeCompare(b)),
+      materials: Object.entries(lessonMaterials).filter(([value]) =>
+        materials.has(value),
+      ),
+      types: Object.entries(studyTypes).filter(([value]) => types.has(value)),
+    };
+  }, [allWords, group, lesson, topic, material, wordType]);
   const words = useMemo(
-    () => getLibraryWords(data, { query, filter }),
-    [data.entries, data.progress, query, filter],
+    () => filterLibraryWords(allWords, wordScope),
+    [allWords, wordScope],
   );
   const visibleWords = words.slice(0, visibleCount);
+  const eligibleCount = words.filter(
+    (word) =>
+      !word.study.archived &&
+      ["ai-reviewed", "personal"].includes(word.reviewStatus),
+  ).length;
+  const reviewCount = Math.min(eligibleCount, 10);
+  const filtersActive = Object.keys(defaultWordScope).some(
+    (key) => wordScope[key] !== defaultWordScope[key],
+  );
+
+  function changeScope(patch, reset = false) {
+    setWordScope((previous) => ({
+      ...(reset ? defaultWordScope : previous),
+      ...patch,
+    }));
+    setVisibleCount(60);
+  }
+
   function openWordForm(seed = "") {
     const value = seed.trim().slice(0, 80);
     setAddSeed(
@@ -81,7 +144,10 @@ export function Words({
     e.preventDefault();
     const f = new FormData(e.currentTarget),
       arabic = f.get("arabic").trim().normalize("NFC"),
-      english = f.get("english").trim();
+      english = f.get("english").trim(),
+      root = f.get("root").trim().normalize("NFC"),
+      studySource = f.get("studySource").trim(),
+      partOfSpeech = f.get("partOfSpeech");
     if (!arabic || !english) return;
     if (
       data.entries.some(
@@ -101,16 +167,19 @@ export function Words({
           id,
           arabic,
           english,
-          root: "",
+          root,
           example: "",
           translation: "",
-          category: "My additions",
+          category: studySource || "My additions",
+          ...(partOfSpeech ? { partOfSpeech } : {}),
           reviewStatus: "personal",
           source: {
             id: "personal-notes",
             title: "My own notes",
             url: "",
-            locator: "Manually added and checked by me",
+            locator: studySource
+              ? `Manually added and checked by me · ${studySource}`
+              : "Manually added and checked by me",
           },
         },
       ],
@@ -129,8 +198,7 @@ export function Words({
           ],
     }));
     setAdding(false);
-    setFilter("All words");
-    setQuery(arabic);
+    changeScope({ query: arabic }, true);
     notify("Flashcard saved for your personal practice.");
   }
   function clearPreview() {
@@ -170,8 +238,7 @@ export function Words({
       update({ ...patch, selectedSetId: data.selectedSetId });
       clearPreview();
       setMaterialOpen(false);
-      setFilter("To check");
-      setQuery("");
+      changeScope({ filter: "To check" }, true);
       notify(
         "Words added to your library. Choose Make flashcard on the ones you want to practice.",
       );
@@ -184,7 +251,7 @@ export function Words({
     <>
       <PageTitle
         title="Your word library."
-        description="Search all your saved words. Make flashcards for the ones you want to practice."
+        description="Find words from a book or lesson, then save the ones you want to practice."
       >
         <div className="words-add-actions">
           <Button
@@ -232,6 +299,37 @@ export function Words({
               required
               placeholder="word"
             />
+          </label>
+          <label>
+            Root <span>(if known)</span>
+            <input
+              name="root"
+              maxLength={80}
+              lang="ar"
+              dir="rtl"
+              placeholder="ك ت ب"
+            />
+          </label>
+          <label>
+            Book, lesson, or topic <span>(if known)</span>
+            <input
+              name="studySource"
+              maxLength={160}
+              placeholder="Book 2 · Lesson 6 · Feelings"
+            />
+          </label>
+          <label>
+            Word type <span>(if known)</span>
+            <select name="partOfSpeech" defaultValue="">
+              <option value="">Choose a type</option>
+              {Object.entries(studyTypes)
+                .filter(([value]) => value !== "unclassified")
+                .map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+            </select>
           </label>
           <Button type="submit">
             Make flashcard
@@ -314,7 +412,9 @@ export function Words({
                 </div>
               )}
               <p>
-                {staged.summary.total} records: {staged.summary.new} new ·{" "}
+                {staged.summary.total} records · {staged.summary.new} new ·{" "}
+                {staged.summary.enriched > 0 &&
+                  `${staged.summary.enriched} with added details · `}
                 {staged.summary.unchanged} unchanged · {staged.summary.conflict}{" "}
                 conflicts · {staged.summary.rejected} rejected.{" "}
                 {staged.summary.pending} new entries will wait for your check.
@@ -328,7 +428,11 @@ export function Words({
               )}
               <Button
                 onClick={importFile}
-                disabled={!staged.summary.new && !staged.summary.unchanged}
+                disabled={
+                  !staged.summary.new &&
+                  !staged.summary.enriched &&
+                  !staged.summary.unchanged
+                }
               >
                 Import for review
               </Button>
@@ -339,33 +443,147 @@ export function Words({
           )}
         </section>
       )}
-      <div className="words-review-next">
-        <p>
-          {data.entries.length.toLocaleString()} saved words ·{" "}
-          {cardCount.toLocaleString()} flashcards. Making a flashcard saves it
-          for your personal practice; it does not verify the translation.
-        </p>
-        {cardCount > 0 && (
-          <Button
-            variant="secondary"
-            onClick={() =>
-              startWordReview ? startWordReview() : navigate("review")
+      <section
+        className="word-organization-filters"
+        aria-label="Organize words"
+        aria-busy={studyLoading}
+      >
+        <label>
+          Book or source
+          <select
+            value={group}
+            disabled={studyLoading}
+            onChange={(event) =>
+              changeScope({
+                group: event.target.value,
+                lesson: "all",
+                topic: "all",
+                material: "all",
+                wordType: "all",
+              })
             }
           >
-            Review my flashcards <Icon name="arrow" />
-          </Button>
+            <option value="all">All books and sources</option>
+            {organizationOptions.groups.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {!!organizationOptions.lessons.length && (
+          <label>
+            Lesson
+            <select
+              value={lesson}
+              disabled={studyLoading}
+              onChange={(event) =>
+                changeScope({
+                  lesson: event.target.value,
+                  material: "all",
+                  wordType: "all",
+                })
+              }
+            >
+              <option value="all">All lessons</option>
+              {organizationOptions.lessons.map((number) => (
+                <option key={number} value={number}>
+                  {studyLessonLabel(group, number)}
+                </option>
+              ))}
+            </select>
+          </label>
         )}
-      </div>
+        {!organizationOptions.lessons.length &&
+          !!organizationOptions.topics.length && (
+            <label>
+              Topic
+              <select
+                value={topic}
+                disabled={studyLoading}
+                onChange={(event) =>
+                  changeScope({
+                    topic: event.target.value,
+                    wordType: "all",
+                  })
+                }
+              >
+                <option value="all">All topics</option>
+                {organizationOptions.topics.map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        <label>
+          Word type
+          <select
+            value={wordType}
+            disabled={studyLoading}
+            onChange={(event) => changeScope({ wordType: event.target.value })}
+          >
+            <option value="all">All types</option>
+            {organizationOptions.types.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {(organizationOptions.materials.length > 1 || material !== "all") && (
+          <label>
+            Material
+            <select
+              value={material}
+              disabled={studyLoading}
+              onChange={(event) =>
+                changeScope({
+                  material: event.target.value,
+                  wordType: "all",
+                })
+              }
+            >
+              <option value="all">All material</option>
+              {organizationOptions.materials.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </section>
+      {group === "book1" &&
+        lesson === "13" &&
+        organizationOptions.materials.some(([value]) => value === "dialogue") &&
+        !organizationOptions.materials.some(
+          ([value]) => value === "vocabulary",
+        ) && (
+          <p className="word-scope-note">
+            Lesson 13 has dialogue and grammar examples. The vocabulary page is
+            missing from the notes.
+          </p>
+        )}
+      {wordType === "preposition" && (
+        <p className="word-scope-note">
+          <button
+            className="text-link"
+            onClick={() => openGrammar("book2-genitive-after-prepositions")}
+          >
+            Guide to nouns after prepositions ·{" "}
+            <Arabic>الاِسْمُ الْمَجْرُورُ</Arabic>
+          </button>
+        </p>
+      )}
       <div className="word-toolbar">
         <label className="search-field">
           <Icon name="search" />
           <input
             aria-label="Search all saved words"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setVisibleCount(60);
-            }}
+            onChange={(event) => changeScope({ query: event.target.value })}
             placeholder="Search all saved words…"
           />
         </label>
@@ -380,10 +598,7 @@ export function Words({
             <button
               key={f}
               aria-pressed={filter === f}
-              onClick={() => {
-                setFilter(f);
-                setVisibleCount(60);
-              }}
+              onClick={() => changeScope({ filter: f })}
             >
               {f}
               {f === "To check" ? ` (${pendingCount})` : ""}
@@ -391,10 +606,46 @@ export function Words({
           ))}
         </div>
       </div>
-      <p className="muted" role="status">
-        {words.length.toLocaleString()}{" "}
-        {words.length === 1 ? "match" : "matches"} in your saved library.
-      </p>
+      <div className="words-review-next">
+        <p role="status">
+          {studyLoading ? (
+            "Loading class details…"
+          ) : (
+            <>
+              {words.length.toLocaleString()}{" "}
+              {words.length === 1 ? "match" : "matches"} ·{" "}
+              {eligibleCount.toLocaleString()} available for this review
+              {!eligibleCount &&
+                words.some(
+                  (word) =>
+                    word.reviewStatus === "pending" && !word.study.archived,
+                ) &&
+                ". Save a card below, then open My flashcards."}
+            </>
+          )}
+        </p>
+        {filtersActive && (
+          <button className="text-link" onClick={() => changeScope({}, true)}>
+            Clear filters
+          </button>
+        )}
+        {reviewCount > 0 && (
+          <Button
+            disabled={studyLoading}
+            onClick={() =>
+              startWordReview({
+                scope: wordScope,
+                limit: reviewCount,
+                origin: "words",
+              })
+            }
+          >
+            Review {reviewCount} {reviewCount === 1 ? "card" : "cards"} from
+            this selection
+            <Icon name="arrow" />
+          </Button>
+        )}
+      </div>
       {words.length ? (
         <>
           {words.length > visibleWords.length && (
@@ -406,9 +657,19 @@ export function Words({
           <div className="word-grid">
             {visibleWords.map((w) => (
               <div key={w.id}>
-                <WordTile word={w} data={data} speak={speak} expanded={false} />
+                <WordTile
+                  word={w}
+                  data={data}
+                  speak={speak}
+                  scope={wordScope}
+                  openVerbStudy={openVerbStudy}
+                />
                 <div className="entry-approval">
-                  {w.reviewStatus === "pending" ? (
+                  {w.study.archived ? (
+                    <span className="word-card-label">
+                      From superseded notes
+                    </span>
+                  ) : w.reviewStatus === "pending" ? (
                     <>
                       <span className="word-card-label">
                         Suggestion · not a flashcard yet
@@ -423,9 +684,13 @@ export function Words({
                         Make flashcard <Icon name="plus" size={16} />
                       </Button>
                     </>
-                  ) : (
+                  ) : w.reviewStatus !== "rejected" ? (
                     <span className="word-card-saved">
                       <Icon name="check" size={16} /> Flashcard saved
+                    </span>
+                  ) : (
+                    <span className="word-card-label">
+                      Excluded from practice
                     </span>
                   )}
                 </div>
@@ -451,12 +716,16 @@ export function Words({
               ? "No matching words yet."
               : filter === "To check"
                 ? "Nothing waiting for your check."
-                : "A little room for new words."}
+                : filtersActive
+                  ? "No words match these filters."
+                  : "A little room for new words."}
           </h2>
           <p>
             {query
               ? "This searches your saved library, not every Arabic word. Add your own word and meaning, or ask Noor for an explanation."
-              : "Add words to your library, or choose All words to browse suggestions."}
+              : filtersActive
+                ? "Clear a filter to see more of your library."
+                : "Add words to your library to start studying."}
           </p>
           {query.trim() && (
             <Button onClick={() => openWordForm(query)}>Add this word</Button>

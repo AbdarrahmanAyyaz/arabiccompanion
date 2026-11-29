@@ -1,4 +1,8 @@
 import { createHash } from "node:crypto";
+import {
+  distinctPlacements,
+  placementFromHeadings,
+} from "./src/word-organization.js";
 
 // Pure snapshot parsing: no filesystem, Notion requests, model calls, or clock.
 const hash = (value) => createHash("sha256").update(value).digest("hex");
@@ -102,7 +106,7 @@ function sourceLines(markdown) {
       push(raw, index + 1);
       continue;
     }
-    if (/^<table\b/i.test(line)) {
+    if (/^<table(?:\s|>)/i.test(line)) {
       let end = index;
       while (end < source.length && !/<\/table>/i.test(source[end])) end++;
       if (end < source.length) {
@@ -231,7 +235,11 @@ function boundedList(prefix, parts, max, report, counter) {
  * Literal Arabic and harakat are never stripped or inferred. Existing source
  * errors are not corrected; all output remains pending, not human verified.
  */
-export function parseNotionVocabulary(markdown, metadata) {
+export function parseNotionVocabulary(
+  markdown,
+  metadata,
+  { includeStudyEvidence = false } = {},
+) {
   const pageId =
     typeof metadata?.id === "string"
       ? metadata.id.replaceAll("-", "").toLowerCase()
@@ -285,6 +293,7 @@ export function parseNotionVocabulary(markdown, metadata) {
     lineNumber,
     extraNotes = [],
     copiedForms = [],
+    headwordLabel = "",
   ) {
     report.pairRows++;
     const pair = cleanPair(rawArabic, rawEnglish);
@@ -292,7 +301,8 @@ export function parseNotionVocabulary(markdown, metadata) {
       skip(pair.reason);
       return;
     }
-    const path = headings.filter(Boolean).join(" › ") || "Page vocabulary";
+    const headingsHere = headings.filter(Boolean);
+    const path = headingsHere.join(" › ") || "Page vocabulary";
     const context = `${path} ${extraNotes.join(" ")}`;
     if (
       templates.has(readingKey(pair.arabic)) &&
@@ -316,10 +326,20 @@ export function parseNotionVocabulary(markdown, metadata) {
     const notes = [...pair.notes, ...extraNotes]
       .filter(Boolean)
       .map((note) => `Source note: ${note}`);
+    const study = includeStudyEvidence
+      ? {
+          placement: placementFromHeadings(headingsHere),
+          labels: extraNotes.filter((note) =>
+            /^(?:root|type|pos)\s*:/iu.test(note),
+          ),
+          typeHint: tableWordType(headwordLabel),
+        }
+      : null;
     if (existing) {
       report.duplicateOccurrences++;
       existing.locations.push(occurrence);
       existing.notes.push(...notes);
+      if (study) existing.study.push(study);
       for (const form of copiedForms)
         if (
           !existing.forms.some(
@@ -339,6 +359,7 @@ export function parseNotionVocabulary(markdown, metadata) {
         locations: [occurrence],
         notes,
         forms: copiedForms,
+        ...(study ? { study: [study] } : {}),
       });
   }
   for (const [index, raw] of lines.entries()) {
@@ -413,6 +434,7 @@ export function parseNotionVocabulary(markdown, metadata) {
         numbers[index],
         [...extra, ...formNotes],
         copiedForms,
+        table.headers[headword],
       );
       continue;
     }
@@ -462,6 +484,25 @@ export function parseNotionVocabulary(markdown, metadata) {
       "The parsed snapshot exceeds the current 10,000-record import batch limit.",
     );
   report.candidateCount = records.length;
+  const studyEvidence = includeStudyEvidence
+    ? [...entries.values()].map((entry) => {
+        const active = entry.study.filter(
+          ({ placement }) => placement?.group !== "archive",
+        );
+        return {
+          id: entry.id,
+          arabic: entry.arabic,
+          english: entry.english,
+          placements: distinctPlacements(
+            entry.study.map(({ placement }) => placement),
+          ),
+          labels: [...new Set(active.flatMap(({ labels }) => labels))],
+          typeHints: [
+            ...new Set(active.map(({ typeHint }) => typeHint).filter(Boolean)),
+          ],
+        };
+      })
+    : null;
   return {
     payload: {
       version: 1,
@@ -485,5 +526,13 @@ export function parseNotionVocabulary(markdown, metadata) {
       entries: records,
     },
     report,
+    ...(studyEvidence ? { studyEvidence } : {}),
   };
+}
+
+function tableWordType(header) {
+  if (/^(?:pronoun|الضمير)$/iu.test(header)) return "pronoun";
+  if (/^(?:expression|العبارة)$/iu.test(header)) return "expression";
+  if (/^verb(?: \(1st sg\))?$/iu.test(header)) return "verb";
+  return "";
 }

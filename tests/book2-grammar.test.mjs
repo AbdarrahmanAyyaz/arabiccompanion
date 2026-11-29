@@ -48,7 +48,11 @@ test("Book 2 rounds use sourced reviewed topics, four unique questions and three
   for (const topic of book2GrammarTopics) {
     assert.ok(topic.exercises.length >= 4);
     assert.equal(topic.reviewStatus, "ai-reviewed");
-    assert.ok(topic.source.url.includes("notion.com"));
+    assert.ok(
+      topic.source.id === "silsilat-class-grammar"
+        ? topic.source.locator.startsWith("arabic_grammar.md")
+        : topic.source.url.includes("notion.com"),
+    );
     assert.ok(topic.source.locator && topic.source.revision);
     const state = start(defaults(), topic.id);
     assert.equal(validBook2Practice(state.book2Practice), true);
@@ -78,7 +82,7 @@ test("Book 2 rounds use sourced reviewed topics, four unique questions and three
   assert.throws(() => start(defaults(), "unreviewed-topic"), /reviewed/);
 });
 
-test("critical Book 2 forms preserve agreement, case and the requested future marker", () => {
+test("critical Book 2 forms preserve agreement, case, tense and mood", () => {
   const cases = [
     ["book2-future:review:work-sawfa", "سَوْفَ أَعْمَلُ"],
     ["book2-colors:review:red-car", "حَمْرَاءُ"],
@@ -87,6 +91,19 @@ test("critical Book 2 forms preserve agreement, case and the requested future ma
     ["book2-duals:review:my-ears-subject", "أُذُنَايَ"],
     ["book2-duals:review:care-for-eyes", "عَيْنَيَّ"],
     ["book2-opinions:review:ask-permission", "أَنْ أُجَرِّبَ"],
+    ["book2-prepositions:review:recipient", "لِلطَّالِبِ"],
+    ["book2-prepositions:review:singular-case", "الطَّاوِلَةِ"],
+    ["book2-prepositions:review:dual-case", "الطَّالِبَيْنِ"],
+    ["book2-when:review:future", "عِنْدَمَا أَصِلُ"],
+    ["book2-when:review:not-yet-ending", "يَصِلْ"],
+    ["book2-connectors:review:until-evening", "حَتَّى الْمَسَاءِ"],
+    ["book2-connectors:review:until-arrival", "يَصِلَ"],
+    ["book2-connectors:review:result", "فَبَقِيتُ فِي الْبَيْتِ"],
+    ["book2-attached-pronouns:review:our-animal", "حَيَوَانُنَا"],
+    ["book2-kana:review:quiet-room", "هَادِئَةً"],
+    ["book2-negation:review:past-lam", "أَكْتُبْ"],
+    ["book2-negation:review:future-lan", "أُسَافِرَ"],
+    ["book2-questions:review:which-color", "أَيَّ لَوْنٍ"],
   ];
   for (const [id, expected] of cases) {
     const task = canonical(id);

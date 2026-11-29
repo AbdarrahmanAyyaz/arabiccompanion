@@ -1,6 +1,12 @@
 import React, { useState } from "react";
 import { Icon } from "../icons.jsx";
 import { displayArabic } from "../data.js";
+import {
+  getWordStudy,
+  studyTypes,
+  wordPlacementLabel,
+  wordStudyLabel,
+} from "../word-organization.js";
 import { Arabic } from "./ui.jsx";
 const safeLink = (url) => {
   try {
@@ -10,9 +16,21 @@ const safeLink = (url) => {
     return null;
   }
 };
-export function WordTile({ word, data, speak, expanded = false }) {
-  const [open, setOpen] = useState(expanded),
-    url = safeLink(word.source?.url);
+export function WordTile({
+  word,
+  data,
+  speak,
+  expanded = false,
+  scope,
+  openVerbStudy,
+}) {
+  const [open, setOpen] = useState(expanded);
+  const url = safeLink(word.source?.url);
+  const study = word.study ?? getWordStudy(word, data.studyIndex);
+  const placement = wordStudyLabel(study, scope);
+  const otherPlacements = [
+    ...new Set(study.placements.map(wordPlacementLabel)),
+  ].filter((label) => label !== placement);
   return (
     <article className={`word-tile ${open ? "expanded" : ""}`}>
       <div className="word-top">
@@ -32,6 +50,16 @@ export function WordTile({ word, data, speak, expanded = false }) {
         </button>
       </div>
       <div className="word-meaning">{word.english}</div>
+      <div className="word-card-context">
+        {placement && (
+          <span className="word-context-badge" dir="auto">
+            {placement}
+          </span>
+        )}
+        {study.type !== "unclassified" && (
+          <span className="word-type-label">{studyTypes[study.type]}</span>
+        )}
+      </div>
       {open && (
         <div className="word-detail">
           <span className="word-status">
@@ -52,13 +80,27 @@ export function WordTile({ word, data, speak, expanded = false }) {
               <Arabic>
                 {displayArabic(word.lemma, data.preferences.vowels)}
               </Arabic>
-              {word.partOfSpeech && ` · ${word.partOfSpeech}`}
             </p>
           )}
-          {word.root && (
-            <p>
-              Root <Arabic>{word.root}</Arabic>
-            </p>
+          <p>
+            Root{" "}
+            {study.root ? (
+              <Arabic>{study.root}</Arabic>
+            ) : (
+              <span>{study.rootMissing}</span>
+            )}
+          </p>
+          {study.rootSource && <p>Root source: {study.rootSource}</p>}
+          {study.verbId && openVerbStudy && (
+            <button
+              className="text-link"
+              onClick={() => openVerbStudy(study.verbId)}
+            >
+              Practice this verb
+            </button>
+          )}
+          {!!otherPlacements.length && (
+            <p dir="auto">Also found in {otherPlacements.join(" • ")}</p>
           )}
           {!!word.forms?.length && (
             <p>
@@ -95,6 +137,12 @@ export function WordTile({ word, data, speak, expanded = false }) {
                     word.source.title
                   )}
                   {word.source.locator && ` · ${word.source.locator}`}
+                  {word.source.detailsFrom && (
+                    <>
+                      <br />
+                      Added study details from {word.source.detailsFrom}
+                    </>
+                  )}
                   {word.source.attribution && (
                     <>
                       <br />

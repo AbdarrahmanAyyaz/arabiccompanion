@@ -10,9 +10,59 @@ import {
   summarizeBook2Practice,
 } from "../book2-grammar.js";
 
-export function Book2Practice({ data, update, speak }) {
+const guidedTopics = book2GrammarTopics.filter((topic) => topic.guide);
+
+function GrammarGuides({ showTranslations, initialTopic }) {
+  return (
+    <div className="book2-guides" role="group" aria-label="Grammar guides">
+      {guidedTopics.map((topic) => (
+        <details
+          key={topic.id}
+          className="book2-guide"
+          name="book2-guide"
+          open={topic.id === initialTopic || undefined}
+        >
+          <summary>
+            {topic.title} <Arabic>{topic.arabicTitle}</Arabic>
+          </summary>
+          <p>{topic.summary}</p>
+          <dl className="book2-guide-forms">
+            {topic.guide.forms.map((form) => (
+              <div key={form.arabic}>
+                <dt>
+                  <Arabic>{form.arabic}</Arabic>
+                </dt>
+                <dd>
+                  {form.use}
+                  <Arabic className="book2-guide-example">
+                    {form.example}
+                  </Arabic>
+                  {showTranslations && <p>{form.translation}</p>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {topic.note && <p>{topic.note}</p>}
+          <p>
+            <a
+              href={topic.guide.reference.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {topic.guide.reference.label}
+            </a>
+          </p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+export function Book2Practice({ data, update, speak, initialTopic }) {
   const round = data.book2Practice ?? null;
-  const [topicId, setTopicId] = useState(() => round?.topicId ?? "all");
+  const [topicId, setTopicId] = useState(
+    () => initialTopic || round?.topicId || "all",
+  );
   const [selection, setSelection] = useState(null);
   const task = round ? resolveBook2Task(round) : null;
   const summary = round ? summarizeBook2Practice(round) : null;
@@ -63,8 +113,8 @@ export function Book2Practice({ data, update, speak }) {
           <span className="small-label">YOUR CLASS · BOOK 2</span>
           <h2>Strengthen what you’re learning.</h2>
           <p>
-            Four short questions using grammar and vocabulary from your Notion
-            notes. Stop whenever you like; your place is saved.
+            Choose a topic for four short questions. Open a guide to see when to
+            use each form. Your place is saved.
           </p>
         </div>
         {!active && (
@@ -86,6 +136,15 @@ export function Book2Practice({ data, update, speak }) {
           </label>
         )}
       </div>
+      <GrammarGuides
+        showTranslations={data.preferences.translations}
+        initialTopic={initialTopic}
+      />
+      {initialTopic && active && round.topicId !== initialTopic && (
+        <p className="muted">
+          Your saved round continues below. The guide is open above.
+        </p>
+      )}
       {!round ? (
         <div className="book2-start">
           <Button onClick={start}>
@@ -205,11 +264,7 @@ export function Book2Practice({ data, update, speak }) {
           </form>
           <details className="verb-usage-notes book2-source">
             <summary>Lesson source</summary>
-            <p>
-              Adapted practice from your Book 2 notes. Arabic forms and answer
-              choices are AI-reviewed; they are not quotations from an
-              independently verified textbook.
-            </p>
+            <p>{task.source.note}</p>
             <p>{task.source?.locator ?? topic?.source?.locator}</p>
             {(task.source?.url ?? topic?.source?.url) && (
               <a
@@ -217,7 +272,7 @@ export function Book2Practice({ data, update, speak }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                Open my Notion notes
+                {task.source.linkLabel ?? "Open my Notion notes"}
               </a>
             )}
           </details>

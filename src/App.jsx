@@ -5,6 +5,7 @@ import React, {
   useLayoutEffect,
   useRef,
   useCallback,
+  useMemo,
 } from "react";
 import { Icon } from "./icons.jsx";
 import { defaults, loadStateResult, recoverState } from "./storage.js";
@@ -19,6 +20,7 @@ import { Settings } from "./pages/Settings.jsx";
 import { Verbs } from "./pages/Verbs.jsx";
 import { useTutorVoice } from "./voice.js";
 import { useAccountSync } from "./account-sync.js";
+import { defaultWordScope, notionVocabularyId } from "./word-organization.js";
 const LiveConversation = React.lazy(
   () => import("./pages/LiveConversation.jsx"),
 );
@@ -58,7 +60,20 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
   const [chatNotesDraft, setChatNotesDraft] = useState(null);
   const [materialRequested, setMaterialRequested] = useState(false);
   const [wordFormRequested, setWordFormRequested] = useState(false);
-  const [reviewOptions, setReviewOptions] = useState({ book: "all", limit: 5 });
+  const [wordScope, setWordScope] = useState(defaultWordScope);
+  const [reviewOptions, setReviewOptions] = useState({ scope: {}, limit: 5 });
+  const [grammarTopic, setGrammarTopic] = useState("");
+  const [requestedVerb, setRequestedVerb] = useState("");
+  const [studyIndex, setStudyIndex] = useState(null);
+  const hasClassWords = useMemo(
+    () =>
+      data.entries.some(({ source }) =>
+        [notionVocabularyId, "silsilat-class-vocabulary"].includes(source.id),
+      ),
+    [data.entries],
+  );
+  const studyLoading =
+    account.mode === "local" && hasClassWords && studyIndex === null;
   const previousView = useRef(view);
   const dataRef = useRef(data);
   dataRef.current = data;
@@ -241,10 +256,45 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
   useEffect(() => {
     checkVoiceConnection();
   }, [checkVoiceConnection]);
+  useEffect(() => {
+    if (account.mode !== "local" || !hasClassWords) return;
+    const controller = new AbortController();
+    apiFetch("/api/vocabulary/study-details", {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (controller.signal.aborted) return;
+        const entries =
+          payload?.version === 1 && Array.isArray(payload.entries)
+            ? payload.entries
+            : [];
+        setStudyIndex(new Map(entries.map((entry) => [entry.id, entry])));
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStudyIndex(new Map());
+      });
+    return () => controller.abort();
+  }, [account.mode, hasClassWords]);
   const navigate = useCallback((v) => {
     if (currentView() === v) setView(v);
     else location.hash = v;
   }, []);
+  const openGrammar = useCallback(
+    (topic = "") => {
+      setGrammarTopic(topic);
+      navigate("verbs");
+    },
+    [navigate],
+  );
+  const openVerbStudy = useCallback(
+    (verbId) => {
+      setRequestedVerb(verbId);
+      navigate("practice");
+    },
+    [navigate],
+  );
+  const consumeVerbRequest = useCallback(() => setRequestedVerb(""), []);
   const notify = useCallback((message) => setToast(message), []);
   const consumeLookupDraft = useCallback(() => setLookupDraft(""), []);
   const consumeMaterialRequest = useCallback(
@@ -264,11 +314,8 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     [],
   );
   const startWordReview = useCallback(
-    (options = {}) => {
-      setReviewOptions({
-        book: options.book ?? "all",
-        limit: options.limit ?? 5,
-      });
+    ({ scope = {}, limit = 5, origin = "practice" } = {}) => {
+      setReviewOptions({ scope, limit, origin });
       navigate("review");
     },
     [navigate],
@@ -403,8 +450,12 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     } else saveSnapshot(data);
   }
   const collection = getSelectedCollection(data);
+  const viewData = useMemo(() => {
+    const view = { ...data, studyIndex };
+    return { ...view, words: getWords(view, { all: true }) };
+  }, [data, studyIndex]);
   const props = {
-    data: { ...data, words: getWords(data, { all: true }) },
+    data: viewData,
     accountSync,
     update,
     navigate,
@@ -420,7 +471,15 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     requestMaterial,
     requestWord,
     startWordReview,
+    openGrammar,
+    grammarTopic,
+    openVerbStudy,
+    requestedVerb,
+    consumeVerbRequest,
     reviewOptions,
+    studyLoading,
+    wordScope,
+    setWordScope,
     wordFormRequested,
     consumeWordFormRequest,
     materialRequested,
@@ -646,12 +705,7 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
             </section>
           )}
           {view === "practice" && <Practice {...props} />}
-          {view === "review" && (
-            <WordReview
-              key={`${reviewOptions.book}:${reviewOptions.limit}`}
-              {...props}
-            />
-          )}
+          {view === "review" && <WordReview {...props} />}
           {view === "talk" && <Talk {...props} />}
           {view === "words" && <Words {...props} />}
           {view === "lesson" && <Lesson key={data.selectedSetId} {...props} />}

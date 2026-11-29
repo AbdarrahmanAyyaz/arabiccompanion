@@ -1,13 +1,36 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { selectPracticeWords, reviewWord } from "../content.js";
 import { displayArabic } from "../data.js";
 import { Arabic, PageTitle, Button, Completion } from "../components/ui.jsx";
 import { Icon } from "../icons.jsx";
 import { DailyPractice } from "../components/DailyPractice.jsx";
+import { VerbStudySection } from "../components/VerbStudySection.jsx";
+import {
+  lessonMaterials,
+  studyGroups,
+  studyLessonLabel,
+  studyTypes,
+  wordStudyLabel,
+} from "../word-organization.js";
+
+function focusVerbStudy() {
+  const section = document.getElementById("verb-study");
+  section?.scrollIntoView({ block: "start" });
+  section?.focus({ preventScroll: true });
+}
 
 export function Practice(props) {
+  const { requestedVerb, consumeVerbRequest } = props;
   const [book, setBook] = useState("all"),
     [longer, setLonger] = useState(false);
+  useEffect(() => {
+    if (!requestedVerb) return;
+    const frame = requestAnimationFrame(() => {
+      focusVerbStudy();
+      consumeVerbRequest();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [requestedVerb, consumeVerbRequest]);
   const words = selectPracticeWords(props.data, longer ? 10 : 3, {
     all: true,
     book,
@@ -16,18 +39,24 @@ export function Practice(props) {
     <>
       <PageTitle
         title="Practice today."
-        description="A few words, a class pattern, then use them with Noor. Stop whenever you like."
+        description="Practice verb forms, review your flashcards, or work on a class grammar pattern."
       >
+        <Button onClick={focusVerbStudy}>Practice verb conjugations</Button>
         <Button
+          variant="secondary"
+          disabled={props.studyLoading}
           onClick={() =>
-            props.startWordReview({ book, limit: longer ? 10 : 3 })
+            props.startWordReview({
+              scope: { group: book },
+              limit: longer ? 10 : 3,
+            })
           }
         >
           {words.length
             ? `Review ${words.length} ${words.length === 1 ? "word" : "words"}`
             : "Open word review"}
         </Button>
-        <Button variant="secondary" onClick={() => props.navigate("verbs")}>
+        <Button variant="secondary" onClick={() => props.openGrammar()}>
           {props.data.book2Practice && !props.data.book2Practice.completedAt
             ? "Continue Book 2 grammar"
             : "Book 2 grammar review"}
@@ -40,8 +69,7 @@ export function Practice(props) {
         <h2>Your everyday review</h2>
         <p>
           Start with words due for another look and new flashcards. Then
-          strengthen one Book 2 pattern. Verbs and pronouns are below whenever
-          you want a warm-up.
+          strengthen a class grammar pattern.
         </p>
         <details>
           <summary>Practice options</summary>
@@ -82,6 +110,12 @@ export function Practice(props) {
           Use today’s words with Noor <Icon name="arrow" />
         </button>
       </section>
+      <VerbStudySection
+        initialVerb={requestedVerb}
+        data={props.data}
+        update={props.update}
+        speak={props.speak}
+      />
       <DailyPractice
         data={props.data}
         update={props.update}
@@ -98,12 +132,26 @@ export function WordReview({
   navigate,
   speak,
   requestCoaching,
-  reviewOptions = { book: "all", limit: 5 },
+  reviewOptions = { scope: {}, limit: 5 },
 }) {
+  const { scope, limit, origin } = reviewOptions;
+  const scopeGroup = scope.group === "all" ? "" : studyGroups[scope.group];
+  const description = [
+    scope.lesson && scope.lesson !== "all"
+      ? studyLessonLabel(scope.group, Number(scope.lesson), {
+          includeBook: true,
+        })
+      : scopeGroup,
+    scope.wordType !== "all" && studyTypes[scope.wordType],
+    scope.topic && scope.topic !== "all" && scope.topic,
+    scope.material !== "all" && lessonMaterials[scope.material],
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const [queue, setQueue] = useState(() =>
-      selectPracticeWords(data, reviewOptions.limit, {
+      selectPracticeWords(data, limit, {
         all: true,
-        book: reviewOptions.book,
+        scope,
       }),
     ),
     [index, setIndex] = useState(0),
@@ -120,9 +168,9 @@ export function WordReview({
   }
   function restart() {
     setQueue(
-      selectPracticeWords(data, reviewOptions.limit, {
+      selectPracticeWords(data, limit, {
         all: true,
-        book: reviewOptions.book,
+        scope,
       }),
     );
     setIndex(0);
@@ -143,24 +191,40 @@ export function WordReview({
     );
   if (!word)
     return (
-      <Completion
-        title="Small practice. Lasting progress."
-        text={`You reviewed ${queue.length} ${queue.length === 1 ? "word" : "words"} and recalled ${recalled}. Words that need another look are saved for review.`}
-        primary="Use them in a conversation"
-        onPrimary={() =>
-          requestCoaching(
-            `I just reviewed these Arabic words: ${queue.map((item) => `${item.arabic} (${item.english})`).join("; ")}. Guide a short fuṣḥā speaking exercise using them. Ask one question in Arabic, wait for my answer, and give useful feedback before continuing.`,
-          )
-        }
-        secondary="Practice again"
-        onSecondary={restart}
-      />
+      <>
+        {origin === "words" && (
+          <button className="text-link" onClick={() => navigate("words")}>
+            Back to your word selection
+          </button>
+        )}
+        <Completion
+          title="Word review complete"
+          text={`You reviewed ${queue.length} ${queue.length === 1 ? "word" : "words"} and recalled ${recalled}. Words that need another look are saved for review.`}
+          primary="Use them in a conversation"
+          onPrimary={() =>
+            requestCoaching(
+              `I just reviewed these Arabic words: ${queue.map((item) => `${item.arabic} (${item.english})`).join("; ")}. Guide a short fuṣḥā speaking exercise using them. Ask one question in Arabic, wait for my answer, and give useful feedback before continuing.`,
+            )
+          }
+          secondary="Practice again"
+          onSecondary={restart}
+        />
+      </>
     );
+  const study = word.study;
+  const wordContext = wordStudyLabel(study, scope);
   return (
     <>
+      {origin === "words" && (
+        <button className="text-link" onClick={() => navigate("words")}>
+          Back to your word selection
+        </button>
+      )}
       <PageTitle
-        title="A few words, a little progress."
-        description="Take your time. Remembering gets easier with practice."
+        title="Word review"
+        description={
+          description || "Recall the Arabic, then reveal the answer."
+        }
       />
       <div className="practice-meta">
         <span>
@@ -173,6 +237,11 @@ export function WordReview({
       </div>
       <section className="flashcard">
         <span className="small-label">CAN YOU SAY THIS IN ARABIC?</span>
+        {wordContext && (
+          <p className="flash-word-context" dir="auto">
+            {wordContext}
+          </p>
+        )}
         <h2>{word.english}</h2>
         {revealed ? (
           <>
@@ -186,10 +255,25 @@ export function WordReview({
             >
               <Icon name="sound" />
             </button>
-            <Arabic className="flash-example">
-              {displayArabic(word.example, data.preferences.vowels)}
-            </Arabic>
-            {data.preferences.translations && <p>{word.translation}</p>}
+            <p className="flash-word-root">
+              <span>Root</span>
+              {study.root ? (
+                <Arabic>{study.root}</Arabic>
+              ) : (
+                <span className="word-root-missing">{study.rootMissing}</span>
+              )}
+            </p>
+            {study.rootSource && (
+              <p className="flash-root-source">{study.rootSource}</p>
+            )}
+            {word.example && (
+              <Arabic className="flash-example">
+                {displayArabic(word.example, data.preferences.vowels)}
+              </Arabic>
+            )}
+            {data.preferences.translations && word.translation && (
+              <p>{word.translation}</p>
+            )}
           </>
         ) : (
           <>

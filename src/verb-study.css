@@ -1,0 +1,288 @@
+.verb-study-section {
+  margin: 30px 0;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface, #fffefa);
+  min-width: 0;
+  scroll-margin-top: 20px;
+}
+.verb-study-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.verb-study-heading h2 {
+  margin: 7px 0 8px;
+  font-size: clamp(25px, 3vw, 34px);
+}
+.verb-study-heading p,
+.verb-study-actions p,
+.verb-study-result p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.verb-study-heading > label,
+.verb-study-controls > label {
+  display: grid;
+  gap: 8px;
+  min-width: min(260px, 100%);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.verb-study-heading select,
+.verb-study-controls select,
+.verb-study-drill input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface, #fffefa);
+  color: var(--ink);
+}
+.verb-study-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft, #f5f7f1);
+  color: var(--muted);
+  font-size: 12px;
+}
+.verb-study-summary > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.verb-study-summary > div:first-child .arabic {
+  color: var(--ink);
+  font-size: 22px;
+}
+.verb-study-summary > div:nth-child(2) .arabic {
+  color: var(--ink);
+  font-size: 17px;
+}
+.verb-study-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface, #fffefa);
+  margin-top: 24px;
+}
+.verb-study-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.verb-study-table caption {
+  padding: 13px 16px;
+  color: var(--muted);
+  background: var(--surface-soft, #f5f7f1);
+  text-align: left;
+  font-size: 12px;
+}
+.verb-study-table th,
+.verb-study-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.verb-study-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.verb-study-table th {
+  color: var(--ink);
+  font-weight: 500;
+}
+.verb-study-table th span:not(.arabic) {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.verb-study-table thead th .arabic {
+  font-size: 19px;
+}
+.verb-study-table tbody th {
+  min-width: 160px;
+  text-align: left;
+  background: var(--surface-soft, #f5f7f1);
+}
+.verb-study-table tbody th .arabic {
+  font-size: 20px;
+}
+.verb-study-form {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 4px;
+  border-radius: 8px;
+  color: var(--ink);
+}
+.verb-study-form:hover {
+  background: var(--surface-muted, #edf0e6);
+}
+.verb-study-form .arabic {
+  font-size: 22px;
+}
+.verb-study-form svg {
+  color: var(--muted);
+}
+.verb-study-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 17px;
+}
+.verb-study-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+}
+.verb-study-controls > label {
+  min-width: min(175px, 100%);
+}
+.verb-study-controls > .verb-study-vowels {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 8px 0;
+}
+.verb-study-actions p {
+  flex-basis: 100%;
+}
+.verb-study-drill,
+.verb-study-result {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface-soft, #f5f7f1);
+}
+.verb-study-drill-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.verb-study-drill h3,
+.verb-study-drill form {
+  max-width: 560px;
+  margin: 0 auto;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.7;
+}
+.verb-study-drill h3 {
+  font-size: clamp(17px, 2vw, 22px);
+}
+.verb-study-drill input {
+  display: block;
+  margin-top: 12px;
+  font-family: "Noto Naskh Arabic", "Geeza Pro", Amiri, serif;
+  font-size: 28px;
+  text-align: center;
+}
+.verb-study-drill .verb-study-actions {
+  justify-content: center;
+}
+.verb-study-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 450px;
+  margin: 16px auto;
+}
+.verb-study-choices .arabic {
+  font-size: clamp(20px, 3vw, 28px);
+}
+.verb-study-feedback {
+  margin-top: 17px;
+  padding: 18px;
+  border-radius: 13px;
+  background: var(--warning-bg, #fff4e8);
+  color: var(--ink);
+  text-align: center;
+}
+.verb-study-feedback.correct {
+  background: var(--success-bg, #eef5e8);
+}
+.verb-study-feedback > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 14px;
+}
+.verb-study-feedback .sound-button {
+  margin-inline-end: 10px;
+}
+.verb-study-feedback > div > .arabic {
+  font-size: 32px;
+}
+.verb-study-result h3 {
+  margin-bottom: 7px;
+}
+.verb-study-result p {
+  margin-bottom: 14px;
+}
+.verb-study-result .text-link {
+  margin-inline-start: 14px;
+}
+@media (max-width: 700px) {
+  .verb-study-section {
+    padding: 20px 14px;
+  }
+  .verb-study-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .verb-study-heading > label {
+    min-width: 0;
+  }
+  .verb-study-summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .verb-study-table th,
+  .verb-study-table td {
+    padding: 9px 5px;
+  }
+  .verb-study-table tbody th {
+    min-width: 0;
+  }
+  .verb-study-form .arabic {
+    font-size: clamp(16px, 4.6vw, 22px);
+  }
+  .verb-study-form svg {
+    display: none;
+  }
+  .verb-study-controls > label:not(.verb-study-vowels) {
+    min-width: min(100%, 135px);
+    flex: 1;
+  }
+  .verb-study-drill,
+  .verb-study-result {
+    padding: 15px;
+  }
+  .verb-study-result .text-link {
+    display: block;
+    margin: 14px 0 0;
+  }
+}

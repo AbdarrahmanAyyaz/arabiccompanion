@@ -1,5 +1,13 @@
 import { initialWords, normalizeArabic } from "./data.js";
 import { pilotMetadata, pilotSource } from "./pilot-metadata.js";
+import {
+  exactSenseKey,
+  getWordStudy,
+  matchesWordStudy,
+  notionVocabularyId,
+  studyTypes,
+  wordPlacementLabel,
+} from "./word-organization.js";
 
 const accepted = (entry) =>
   ["ai-reviewed", "personal"].includes(entry.reviewStatus);
@@ -74,38 +82,74 @@ export function getSelectedCollection(state) {
 }
 
 export function getWords(state, { all = false } = {}) {
-  const ids = new Set(getSelectedCollection(state).entryIds);
+  const ids = all ? null : new Set(getSelectedCollection(state).entryIds);
   return state.entries
-    .filter((e) => accepted(e) && (all || ids.has(e.id)))
-    .map((e) => ({
-      ...e,
-      status: state.progress[e.id]?.status ?? "New",
-    }));
+    .filter((entry) => accepted(entry) && (!ids || ids.has(entry.id)))
+    .map((entry) => withStudy(state, entry));
+}
+
+function withStudy(state, entry) {
+  const study = getWordStudy(entry, state.studyIndex);
+  return {
+    ...entry,
+    study,
+    root: study.root,
+    partOfSpeech: study.type === "unclassified" ? "" : study.type,
+    status: state.progress[entry.id]?.status ?? "New",
+  };
+}
+
+function wordFilter({ query = "", filter = "All words", ...scope }) {
+  const normalized = normalizeArabic(query);
+  const terms = normalized.split(/\s+/u).filter(Boolean);
+  const rootQuery =
+    terms.length >= 3 &&
+    terms.length <= 4 &&
+    terms.every((term) => /^\p{Script=Arabic}$/u.test(term));
+  return (word) => {
+    if (filter === "My flashcards" && !accepted(word)) return false;
+    if (filter === "To check" && word.reviewStatus !== "pending") return false;
+    if (
+      filter === "Needs review" &&
+      (!accepted(word) || word.status !== "Review")
+    )
+      return false;
+    if (
+      filter === "Practiced" &&
+      (!accepted(word) || word.status !== "Practiced")
+    )
+      return false;
+    if (!matchesWordStudy(word.study, scope)) return false;
+    if (!terms.length) return true;
+    if (rootQuery) return normalizeArabic(word.root) === terms.join(" ");
+    const text = normalizeArabic(
+      [
+        word.arabic,
+        word.english,
+        word.root,
+        word.lemma,
+        word.category,
+        word.source?.locator,
+        word.usageNotes,
+        studyTypes[word.study.type],
+        ...word.study.placements.map(wordPlacementLabel),
+        ...(word.forms ?? []).map((form) => form.arabic),
+      ].join(" "),
+    );
+    return terms.every((term) => text.includes(term));
+  };
 }
 
 // Browsing includes unaccepted suggestions; practice eligibility remains separate.
-export function getLibraryWords(
-  state,
-  { query = "", filter = "All words" } = {},
-) {
-  const q = normalizeArabic(query);
-  return state.entries
-    .map((entry) => ({
-      ...entry,
-      status: state.progress[entry.id]?.status ?? "New",
-    }))
-    .filter(
-      (entry) =>
-        (filter !== "My flashcards" || accepted(entry)) &&
-        (filter !== "To check" || entry.reviewStatus === "pending") &&
-        (filter !== "Needs review" ||
-          (accepted(entry) && entry.status === "Review")) &&
-        (filter !== "Practiced" ||
-          (accepted(entry) && entry.status === "Practiced")) &&
-        normalizeArabic(
-          `${entry.arabic} ${entry.english} ${entry.root ?? ""} ${entry.lemma ?? ""} ${entry.category ?? ""} ${entry.source?.locator ?? ""} ${entry.usageNotes ?? ""}`,
-        ).includes(q),
-    );
+export function getLibraryWords(state, options = {}) {
+  return filterLibraryWords(
+    state.entries.map((entry) => withStudy(state, entry)),
+    options,
+  );
+}
+
+export function filterLibraryWords(words, options = {}) {
+  return words.filter(wordFilter(options));
 }
 
 export function getLearningEvidence(state) {
@@ -135,27 +179,16 @@ export function getLearningEvidence(state) {
 export function selectPracticeWords(
   state,
   limit = 5,
-  { all = false, book = "all", now = Date.now() } = {},
+  { all = false, book = "all", scope = {}, now = Date.now() } = {},
 ) {
-  const bookPattern =
-    book === "book1"
-      ? /book\s*1(?!\d)|الكتاب الأوّل|الكتاب الأول|الكتاب الاول/iu
-      : book === "book2"
-        ? /book\s*2(?!\d)|الكتاب الثاني/iu
-        : null;
   const priority = (word) => {
     const p = state.progress[word.id];
     if (Number.isFinite(p?.dueAt)) return p.dueAt <= now ? 0 : 3;
     return { Review: 0, New: 1, Practiced: 2 }[word.status] ?? 1;
   };
+  const matches = wordFilter({ group: book, ...scope });
   return getWords(state, { all })
-    .filter(
-      (word) =>
-        !bookPattern ||
-        bookPattern.test(
-          `${word.source?.locator ?? ""} ${word.category ?? ""} ${word.usageNotes ?? ""}`,
-        ),
-    )
+    .filter((word) => !word.study.archived && matches(word))
     .sort(
       (a, b) =>
         priority(a) - priority(b) ||
@@ -342,6 +375,58 @@ export function validEntry(entry) {
   );
 }
 
+function fillMissingStudyDetails(saved, incoming) {
+  if (saved.reviewStatus !== "pending") return saved;
+  const additions = {};
+  for (const key of ["root", "lemma", "partOfSpeech", "usageNotes"]) {
+    if (!saved[key]?.trim() && incoming[key]?.trim())
+      additions[key] = incoming[key];
+  }
+  if (!saved.example && !saved.translation && incoming.example) {
+    additions.example = incoming.example;
+    additions.translation = incoming.translation;
+  }
+  if (!saved.forms?.length && incoming.forms?.length)
+    additions.forms = incoming.forms;
+  if (!Object.keys(additions).length) return saved;
+  return {
+    ...saved,
+    ...additions,
+    source: {
+      ...saved.source,
+      detailsFrom: `${incoming.source.title} · ${incoming.source.locator}`,
+    },
+  };
+}
+
+function matchesOriginalImport(saved, incoming) {
+  const { detailsFrom, ...source } = saved.source;
+  if (!same(source, incoming.source)) return false;
+  if (
+    !["id", "arabic", "english", "category"].every((key) =>
+      same(saved[key], incoming[key]),
+    )
+  )
+    return false;
+  return [
+    "root",
+    "example",
+    "translation",
+    "lemma",
+    "partOfSpeech",
+    "forms",
+    "usageNotes",
+  ].every((key) => {
+    const value = incoming[key];
+    // An older copy from the same source may omit locally added details.
+    return (
+      same(saved[key], value) ||
+      (detailsFrom &&
+        (value == null || value === "" || (key === "forms" && !value.length)))
+    );
+  });
+}
+
 // Importing is staging, never approval. The user reviews each pending entry before practice.
 export function prepareImport(state, payload) {
   const errors = [];
@@ -375,14 +460,25 @@ export function prepareImport(state, payload) {
     };
   }
   const existing = new Map(state.entries.map((e) => [e.id, e]));
+  const exactSenses = new Map();
+  const matchExisting = payload.matchExisting === "word-and-meaning";
+  if (matchExisting)
+    for (const entry of state.entries) {
+      const key = exactSenseKey(entry);
+      const group = exactSenses.get(key) ?? [];
+      group.push(entry);
+      exactSenses.set(key, group);
+    }
   const seen = new Set();
   const entries = [];
+  const updatedEntries = new Map();
   const entryIds = [];
   const summary = {
     sourceId: payload.source.id,
     collectionId: payload.collection.id,
     total: payload.entries.length,
     new: 0,
+    enriched: 0,
     unchanged: 0,
     conflict: 0,
     pending: 0,
@@ -404,6 +500,11 @@ export function prepareImport(state, payload) {
       ),
       source: {
         ...copySource(payload.source),
+        ...Object.fromEntries(
+          ["revision", "acquiredAt"]
+            .filter((key) => typeof record.source?.[key] === "string")
+            .map((key) => [key, record.source[key]]),
+        ),
         locator: record.source?.locator ?? record.locator ?? "",
       },
       reviewStatus: "pending",
@@ -423,22 +524,14 @@ export function prepareImport(state, payload) {
     seen.add(entry.id);
     const old = existing.get(entry.id);
     if (old) {
-      const { reviewStatus: oldStatus, reviewedAt, ...oldContent } = old;
-      const matches = [
-        "id",
-        "arabic",
-        "english",
-        "root",
-        "example",
-        "translation",
-        "category",
-        "source",
-        "lemma",
-        "partOfSpeech",
-        "forms",
-        "usageNotes",
-      ].every((k) => same(oldContent[k], entry[k]));
-      if (matches) {
+      // Updated Notion notes may move the same pair to other lessons. The
+      // class study index supplies those placements without replacing a card.
+      const sameNotionPair =
+        old.source.id === notionVocabularyId &&
+        entry.source.id === notionVocabularyId &&
+        old.arabic === entry.arabic &&
+        old.english === entry.english;
+      if (sameNotionPair || matchesOriginalImport(old, entry)) {
         summary.unchanged++;
         entryIds.push(old.id);
       } else {
@@ -448,6 +541,25 @@ export function prepareImport(state, payload) {
         );
       }
       continue;
+    }
+    if (matchExisting) {
+      const matches = exactSenses.get(exactSenseKey(entry)) ?? [];
+      const match = matches.find(accepted) ?? matches[0];
+      if (match) {
+        const current = updatedEntries.get(match.id) ?? match;
+        // Keep competing saved variants separate. Enrich an unambiguous suggestion.
+        const next =
+          matches.length === 1
+            ? fillMissingStudyDetails(current, entry)
+            : current;
+        if (next === current) summary.unchanged++;
+        else {
+          updatedEntries.set(match.id, next);
+          summary.enriched++;
+        }
+        entryIds.push(match.id);
+        continue;
+      }
     }
     entries.push(entry);
     entryIds.push(entry.id);
@@ -478,6 +590,7 @@ export function prepareImport(state, payload) {
   }
   const staged = {
     entries,
+    updates: [...updatedEntries.values()],
     collections: oldCollection
       ? state.collections.map((c) => (c.id === collection.id ? collection : c))
       : [...state.collections, collection],
@@ -491,6 +604,7 @@ export function prepareImport(state, payload) {
   });
   staged.fingerprint = JSON.stringify({
     entries,
+    updates: staged.updates,
     collections: staged.collections,
     summary,
     errors,
@@ -511,6 +625,7 @@ export function commitImport(state, staged) {
     staged.fingerprint !==
       JSON.stringify({
         entries: staged.entries,
+        updates: staged.updates,
         collections: staged.collections,
         summary: staged.summary,
         errors: staged.errors,
@@ -520,8 +635,12 @@ export function commitImport(state, staged) {
       "The import preview has changed. Preview the file again before importing.",
     );
   stagedImports.delete(staged);
+  const updates = new Map(staged.updates.map((entry) => [entry.id, entry]));
   return {
-    entries: [...state.entries, ...staged.entries],
+    entries: [
+      ...state.entries.map((entry) => updates.get(entry.id) ?? entry),
+      ...staged.entries,
+    ],
     collections: staged.collections,
     importRuns: [
       ...state.importRuns,

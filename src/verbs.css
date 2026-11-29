@@ -51,6 +51,100 @@
   margin-top: 18px;
   max-width: 540px;
 }
+.book2-guides {
+  margin: 0 0 24px;
+  border-block: 1px solid var(--line);
+}
+.book2-guide {
+  padding: 12px 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.book2-guide + .book2-guide {
+  border-top: 1px solid var(--line);
+}
+.book2-guide summary {
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 600;
+}
+.book2-guide summary .arabic {
+  font-size: 21px;
+  margin-inline-start: 8px;
+  white-space: nowrap;
+}
+.book2-guide > p {
+  margin: 12px 0;
+  max-width: 68ch;
+}
+.book2-guide-forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px 20px;
+  margin: 16px 0;
+}
+.book2-guide-forms > div {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.book2-guide-forms dt {
+  color: var(--ink);
+  font-size: 25px;
+}
+.book2-guide-forms dd {
+  margin: 4px 0 0;
+}
+.book2-guide-example {
+  display: block;
+  width: fit-content;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1.8;
+  margin-top: 6px;
+}
+.book2-guide a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.class-reference > p {
+  color: var(--muted);
+  margin: 10px 0 22px;
+}
+.class-reference h3 {
+  color: var(--ink);
+  font-size: 16px;
+  margin: 18px 0 8px;
+}
+.class-reference .book2-guide {
+  overflow-wrap: anywhere;
+}
+.class-reference .book2-guide ul {
+  margin-block: 12px;
+  padding-inline-start: 22px;
+}
+.class-reference-table {
+  margin-block: 12px;
+  overflow-x: auto;
+}
+.class-reference-table table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+}
+.class-reference-table :is(th, td) {
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  min-width: 5ch;
+}
+.class-reference-table :is(th, td):dir(rtl) {
+  font-family: "Noto Naskh Arabic", "Geeza Pro", Amiri, serif;
+  font-size: 17px;
+}
+.class-reference-table th {
+  background: var(--sage);
+}
 .book2-answer-card > h2 {
   font-family: inherit;
   font-size: clamp(19px, 2.1vw, 25px);
