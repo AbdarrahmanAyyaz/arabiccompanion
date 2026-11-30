@@ -23,7 +23,7 @@
   },
   {
     "title": "Browser-only student release",
-    "status": "in progress",
+    "status": "done",
     "paths": [
       "src/App.jsx",
       "src/pages/Settings.jsx",
@@ -32,6 +32,6 @@
       "scripts/build-hosted.mjs",
       "cloud/worker.mjs"
     ],
-    "next": "Publish the verified student build to Netlify and check that students can open and use the public link."
+    "next": "Upload future student builds to the existing Netlify project to keep the public link."
   }
 ]

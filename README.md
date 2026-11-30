@@ -107,6 +107,9 @@ words by hand or import vocabulary JSON. Progress, preferences, and vocabulary
 additions are saved in their browser. The build uses device read-aloud voices
 when available and needs only static hosting.
 
+Upload future builds from the existing project's Deploys page to keep the same
+URL for students. [Open the student pilot](https://whimsical-entremet-02589c.netlify.app/)
+
 ## Validation
 
 Run `node scripts/push-readiness.mjs` to check the branch diff, enforce the
