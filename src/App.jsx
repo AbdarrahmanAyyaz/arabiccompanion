@@ -22,6 +22,7 @@ import { useTutorVoice } from "./voice.js";
 import { useAccountSync } from "./account-sync.js";
 import { defaultWordScope, notionVocabularyId } from "./word-organization.js";
 import { studentBuild } from "./app-config.js";
+import { studentStudyIndex } from "./student-vocabulary.js";
 const liveEnabled =
   !studentBuild && import.meta.env.VITE_ENABLE_LIVE !== "false";
 const LiveConversation = liveEnabled
@@ -71,7 +72,7 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
   const [reviewOptions, setReviewOptions] = useState({ scope: {}, limit: 5 });
   const [grammarTopic, setGrammarTopic] = useState("");
   const [requestedVerb, setRequestedVerb] = useState("");
-  const [studyIndex, setStudyIndex] = useState(null);
+  const [studyIndex, setStudyIndex] = useState(studentStudyIndex);
   const hasClassWords = useMemo(
     () =>
       !studentBuild &&

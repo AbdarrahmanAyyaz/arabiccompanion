@@ -1,5 +1,6 @@
 import { initialNotes, initialWords } from "./data.js";
 import { createCatalog } from "./content.js";
+import { includeStudentVocabulary } from "./student-vocabulary.js";
 import { validDailyPractice } from "./daily-practice.js";
 import { validBook2Practice } from "./book2-grammar.js";
 import { validLiveSessions } from "./live-history.js";
@@ -18,6 +19,7 @@ const statuses = new Set(["New", "Review", "Practiced"]);
 const reviewStates = new Set([
   "ai-reviewed",
   "personal",
+  "sourced",
   "pending",
   "rejected",
 ]);
@@ -359,7 +361,9 @@ export function loadStateResult(storage, migrationIdentity) {
         "Saved data contains invalid records or relationships. The original data is preserved for recovery.",
       );
     const loaded = { ...fallback, ...saved, ...commonState(saved, fallback) };
-    const state = upgradeConversations(loaded, migrationIdentity);
+    const state = includeStudentVocabulary(
+      upgradeConversations(loaded, migrationIdentity),
+    );
     return { state, status: state === loaded ? "ready" : "migrated", raw };
   } catch (error) {
     return {

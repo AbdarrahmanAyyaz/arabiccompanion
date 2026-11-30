@@ -102,13 +102,18 @@ Version 1 saves migrate with an exact local backup. Corrupt or unsupported saves
 
 Run `pnpm build:student` and upload `dist/student` to
 [Netlify Drop](https://app.netlify.com/drop). The student build includes
-starter flashcards, verb conjugations, and grammar practice. Students can add
+class vocabulary, verb conjugations, and grammar practice. Students can add
 words by hand or import vocabulary JSON. Progress, preferences, and vocabulary
 additions are saved in their browser. The build uses device read-aloud voices
 when available and needs only static hosting.
 
+Refresh the private Notion capture, then run `pnpm vocabulary:student` to
+regenerate the shareable Arabic, meanings, forms, roots, and lesson placements
+from the class vocabulary sources. Review the generated vocabulary before
+building the next release.
+
 Upload future builds from the existing project's Deploys page to keep the same
-URL for students. [Open the student pilot](https://whimsical-entremet-02589c.netlify.app/)
+URL for students. [Open the student pilot](https://arabic-review.netlify.app/)
 
 ## Validation
 

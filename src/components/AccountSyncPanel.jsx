@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Button } from "./ui.jsx";
 import { studentBuild } from "../app-config.js";
+import { isFlashcard } from "../content.js";
 const label = (path, state) =>
   path.startsWith("progress/")
     ? `Recall: ${state.entries.find((e) => e.id === path.slice(9))?.arabic ?? "saved word"}`
@@ -32,7 +33,7 @@ const preview = (value) => {
   if (value.taskIds)
     return `${value.results?.length ?? 0} of ${value.taskIds.length} checks · ${value.completedAt ? "finished" : "in progress"}`;
   if (value.reviewStatus)
-    return ["personal", "ai-reviewed"].includes(value.reviewStatus)
+    return isFlashcard(value)
       ? "Saved as a flashcard"
       : value.reviewStatus === "rejected"
         ? "Not accepted"

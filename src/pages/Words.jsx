@@ -4,6 +4,7 @@ import {
   commitImport,
   filterLibraryWords,
   getLibraryWords,
+  isFlashcard,
   prepareImport,
 } from "../content.js";
 import { Arabic, PageTitle, Button } from "../components/ui.jsx";
@@ -115,9 +116,7 @@ export function Words({
   );
   const visibleWords = words.slice(0, visibleCount);
   const eligibleCount = words.filter(
-    (word) =>
-      !word.study.archived &&
-      ["ai-reviewed", "personal"].includes(word.reviewStatus),
+    (word) => !word.study.archived && isFlashcard(word),
   ).length;
   const reviewCount = Math.min(eligibleCount, 10);
   const filtersActive = Object.keys(defaultWordScope).some(
@@ -252,7 +251,11 @@ export function Words({
     <>
       <PageTitle
         title="Your word library."
-        description="Find words from a book or lesson, then save the ones you want to practice."
+        description={
+          studentBuild
+            ? "Search your class vocabulary, filter by book or lesson, or add your own flashcards."
+            : "Find words from a book or lesson, then save the ones you want to practice."
+        }
       >
         <div className="words-add-actions">
           <Button

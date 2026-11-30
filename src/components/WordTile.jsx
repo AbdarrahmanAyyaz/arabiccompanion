@@ -70,9 +70,11 @@ export function WordTile({
           <p className="review-label">
             {word.reviewStatus === "ai-reviewed"
               ? "AI-reviewed starter · not human verified"
-              : word.reviewStatus === "personal"
-                ? "Saved for personal practice"
-                : "Imported suggestion · not a flashcard"}
+              : word.reviewStatus === "sourced"
+                ? "Recorded class vocabulary"
+                : word.reviewStatus === "personal"
+                  ? "Saved for personal practice"
+                  : "Imported suggestion · not a flashcard"}
           </p>
           {word.lemma && (
             <p>

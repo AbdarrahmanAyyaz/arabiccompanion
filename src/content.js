@@ -1,5 +1,6 @@
 import { initialWords, normalizeArabic } from "./data.js";
 import { pilotMetadata, pilotSource } from "./pilot-metadata.js";
+import { studentCollection, studentEntries } from "./student-vocabulary.js";
 import {
   exactSenseKey,
   getWordStudy,
@@ -9,8 +10,8 @@ import {
   wordPlacementLabel,
 } from "./word-organization.js";
 
-const accepted = (entry) =>
-  ["ai-reviewed", "personal"].includes(entry.reviewStatus);
+export const isFlashcard = (entry) =>
+  ["ai-reviewed", "personal", "sourced"].includes(entry.reviewStatus);
 const text = (value, max) =>
   typeof value === "string" && value.trim().length > 0 && value.length <= max;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -38,7 +39,7 @@ export function createCatalog() {
     source: { ...pilotSource, ...pilotMetadata[word.id]?.source },
   }));
   return {
-    entries,
+    entries: [...entries, ...studentEntries],
     collections: [
       {
         id: "feelings",
@@ -65,6 +66,7 @@ export function createCatalog() {
           "Words and meanings you have checked for your own practice",
         entryIds: [],
       },
+      ...(studentCollection.entryIds.length ? [studentCollection] : []),
     ],
   };
 }
@@ -84,7 +86,7 @@ export function getSelectedCollection(state) {
 export function getWords(state, { all = false } = {}) {
   const ids = all ? null : new Set(getSelectedCollection(state).entryIds);
   return state.entries
-    .filter((entry) => accepted(entry) && (!ids || ids.has(entry.id)))
+    .filter((entry) => isFlashcard(entry) && (!ids || ids.has(entry.id)))
     .map((entry) => withStudy(state, entry));
 }
 
@@ -107,16 +109,16 @@ function wordFilter({ query = "", filter = "All words", ...scope }) {
     terms.length <= 4 &&
     terms.every((term) => /^\p{Script=Arabic}$/u.test(term));
   return (word) => {
-    if (filter === "My flashcards" && !accepted(word)) return false;
+    if (filter === "My flashcards" && !isFlashcard(word)) return false;
     if (filter === "To check" && word.reviewStatus !== "pending") return false;
     if (
       filter === "Needs review" &&
-      (!accepted(word) || word.status !== "Review")
+      (!isFlashcard(word) || word.status !== "Review")
     )
       return false;
     if (
       filter === "Practiced" &&
-      (!accepted(word) || word.status !== "Practiced")
+      (!isFlashcard(word) || word.status !== "Practiced")
     )
       return false;
     if (!matchesWordStudy(word.study, scope)) return false;
@@ -351,7 +353,7 @@ export function validEntry(entry) {
     ["root", "example", "translation", "category"].every(
       (key) => typeof entry[key] === "string" && entry[key].length <= 2000,
     ) &&
-    ["ai-reviewed", "personal", "pending", "rejected"].includes(
+    ["ai-reviewed", "personal", "pending", "rejected", "sourced"].includes(
       entry.reviewStatus,
     ) &&
     entry.source &&
@@ -544,7 +546,7 @@ export function prepareImport(state, payload) {
     }
     if (matchExisting) {
       const matches = exactSenses.get(exactSenseKey(entry)) ?? [];
-      const match = matches.find(accepted) ?? matches[0];
+        const match = matches.find(isFlashcard) ?? matches[0];
       if (match) {
         const current = updatedEntries.get(match.id) ?? match;
         // Keep competing saved variants separate. Enrich an unambiguous suggestion.
