@@ -31,8 +31,9 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
-  min-width: 230px;
+  min-width: min(230px, 100%);
   max-width: 100%;
+  grid-template-columns: minmax(0, 1fr);
 }
 .book2-topic-choice select {
   padding: 12px 34px 12px 13px;
@@ -42,7 +43,8 @@
   color: var(--ink);
   font: inherit;
   font-size: 14px;
-  max-width: 100%;
+  width: 100%;
+  min-width: 0;
 }
 .book2-start {
   padding: 20px 0;
@@ -857,7 +859,7 @@
 @media (max-width: 380px) {
   .grammar-topics > button {
     min-width: 0;
-    flex: 1;
+    flex: 1 1 110px;
     gap: 8px;
     padding: 10px;
   }

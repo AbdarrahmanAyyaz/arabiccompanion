@@ -1887,7 +1887,35 @@ main {
     font-size: 14px;
   }
 }
+@media (max-width: 700px), (max-width: 950px) and (pointer: coarse) {
+  /* Keep form focus from zooming the page on iPhones. */
+  .app-shell :is(select, .add-word-form input, .search-field input) {
+    font-size: 16px;
+  }
+  .app-shell :is(select, .add-word-form input) {
+    min-height: 44px;
+  }
+  .app-shell :is(.avatar, .sound-button) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .app-shell :is(.button, .verb-study-form, .filter-tabs button) {
+    min-height: 44px;
+  }
+  .page-title {
+    flex-wrap: wrap;
+  }
+  .words-review-next > .button {
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+  }
+}
 @media (max-width: 700px) {
+  /* The hosted badge occupies the bottom 64px when it is visible. */
+  body:has(iframe#nl-badge-frame[data-nl-ready]) .app-shell {
+    --netlify-badge-space: 64px;
+  }
   .word-organization-filters {
     grid-template-columns: 1fr;
   }
@@ -1896,7 +1924,7 @@ main {
   }
   .workspace {
     margin: 0;
-    padding: 0 20px 90px;
+    padding: 0 20px calc(90px + var(--netlify-badge-space, 0px));
   }
   .mobile-brand {
     display: flex;
@@ -2047,7 +2075,7 @@ main {
   }
   .mobile-nav {
     position: fixed;
-    bottom: 0;
+    bottom: var(--netlify-badge-space, 0px);
     left: 0;
     right: 0;
     z-index: 30;
@@ -2061,13 +2089,15 @@ main {
   .mobile-nav button {
     display: flex;
     align-items: center;
+    justify-content: center;
     flex-direction: column;
     gap: 5px;
     flex: 1;
     min-width: 0;
+    min-height: 44px;
     padding: 2px 4px;
-    color: #8a9680;
-    font-size: 9px;
+    color: var(--muted);
+    font-size: 12px;
   }
   .mobile-nav button.active {
     color: #315838;
@@ -2092,6 +2122,9 @@ main {
   .page-title > .button {
     margin-top: 20px;
     font-size: 12px;
+  }
+  .page-title > .button:not(:last-child) {
+    margin-inline-end: 8px;
   }
   .current-lesson {
     padding: 24px;
