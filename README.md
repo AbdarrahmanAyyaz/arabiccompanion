@@ -105,6 +105,14 @@ project’s ignored file rules, and build a temporary copy of the production ass
 Add `--committed` to require a clean working tree and `--tests` to include the
 existing suite.
 
+The same command audits the local Notion capture for import problems, Book 1 and
+Book 2 placement, and missing word types or roots. It reports the capture date
+and page revision. Compare the reported revision with the source page in Notion
+when deciding whether to refresh the capture. Edit
+[the feature backlog](docs/feature-backlog.json) as priorities and next actions
+change. The check highlights active items affected by changed files. Both reports
+are advisory.
+
 To run the same check automatically before a Git push, activate the repository
 hook with `git config --local core.hooksPath .githooks`. It builds the checked out
 commit. If Node is outside your shell path, set `arabiccompanion.node` in local

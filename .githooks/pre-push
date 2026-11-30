@@ -4,13 +4,19 @@ set -eu
 root=$(git rev-parse --show-toplevel)
 head=$(git rev-parse HEAD)
 check=false
+push_base=
 
-while read -r local_ref local_oid remote_ref _remote_oid; do
+while read -r local_ref local_oid remote_ref remote_oid; do
   [ "$local_ref" = "(delete)" ] && continue
   candidate=$(git rev-parse --verify "$local_oid^{commit}" 2>/dev/null || true)
   if [ "$candidate" != "$head" ]; then
     printf '%s\n' "Check out the commit for $remote_ref and push it separately so the check builds the right code." >&2
     exit 1
+  fi
+  if [ "$check" = false ]; then
+    push_base=$remote_oid
+  elif [ "$push_base" != "$remote_oid" ]; then
+    push_base=
   fi
   check=true
 done
@@ -28,4 +34,5 @@ set -- --committed
 if [ "$(git config --bool --get arabiccompanion.pushTests || true)" = true ]; then
   set -- "$@" --tests
 fi
-ARABIC_COMPANION_PUSH_HEAD="$head" exec "$runtime" "$root/scripts/push-readiness.mjs" "$@"
+ARABIC_COMPANION_PUSH_HEAD="$head" ARABIC_COMPANION_PUSH_BASE="$push_base" \
+  exec "$runtime" "$root/scripts/push-readiness.mjs" "$@"

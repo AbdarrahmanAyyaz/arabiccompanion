@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { reportPushProject } from "./push-project-report.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const flags = new Set(process.argv.slice(2));
@@ -72,7 +73,36 @@ function checkGit() {
     );
   }
   console.log("Git diff and ignored-file checks passed.");
-  return head;
+
+  const remote = process.env.ARABIC_COMPANION_PUSH_BASE;
+  const remoteBase =
+    committed &&
+    remote?.length === head.length &&
+    /^[a-f0-9]+$/u.test(remote) &&
+    spawnSync("git", ["merge-base", "--is-ancestor", remote, head], {
+      cwd: root,
+      stdio: "ignore",
+    }).status === 0
+      ? remote
+      : null;
+  const changedPaths = git(
+    "diff",
+    "--name-only",
+    "--no-renames",
+    "-z",
+    remoteBase ?? base,
+    ...(committed ? [head] : []),
+  );
+  const untracked = committed
+    ? ""
+    : git("ls-files", "--others", "--exclude-standard", "-z");
+  return {
+    head,
+    changedPaths: new Set(
+      (changedPaths + untracked).split("\0").filter(Boolean),
+    ),
+    changeScope: remoteBase ? "in this push" : "since the branch point",
+  };
 }
 
 function buildApp() {
@@ -113,7 +143,8 @@ try {
       "Usage: node scripts/push-readiness.mjs [--committed] [--tests]",
     );
   }
-  const head = checkGit();
+  const { head, changedPaths, changeScope } = checkGit();
+  await reportPushProject(root, changedPaths, changeScope);
   buildApp();
   if (flags.has("--tests")) checkTests();
   if (flags.has("--committed")) requireCleanCommit(head);

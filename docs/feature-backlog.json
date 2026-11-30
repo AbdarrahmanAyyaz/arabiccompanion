@@ -1,0 +1,35 @@
+[
+  {
+    "title": "Linked vocabulary forms and meanings",
+    "status": "open",
+    "paths": [
+      "src/content.js",
+      "src/pages/Words.jsx",
+      "src/word-organization.js"
+    ],
+    "next": "Link reviewed synonyms, opposites, singulars, duals and plurals as separate flashcards for each sense."
+  },
+  {
+    "title": "Daily vocabulary and grammar practice",
+    "status": "in progress",
+    "paths": [
+      "src/pages/Practice.jsx",
+      "src/components/DailyPractice.jsx",
+      "src/daily-practice.js",
+      "src/class-grammar-practice.js",
+      "src/components/VerbStudySection.jsx"
+    ],
+    "next": "Make a resumable Book 1 and Book 2 daily session with due words, past and present verb drills, linked-card questions and an extra round."
+  },
+  {
+    "title": "Browser-only student release",
+    "status": "in progress",
+    "paths": [
+      "src/App.jsx",
+      "src/pages/Settings.jsx",
+      "scripts/build-hosted.mjs",
+      "cloud/worker.mjs"
+    ],
+    "next": "Remove the remaining paid AI features from the hosted build and verify that vocabulary and grammar practice save progress in the browser."
+  }
+]
