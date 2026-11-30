@@ -10,6 +10,7 @@ import { Arabic, PageTitle, Button } from "../components/ui.jsx";
 import { WordTile } from "../components/WordTile.jsx";
 import { VocabularyCapture } from "../components/VocabularyCapture.jsx";
 import { Icon } from "../icons.jsx";
+import { studentBuild } from "../app-config.js";
 import {
   defaultWordScope,
   lessonMaterials,
@@ -260,7 +261,13 @@ export function Words({
             aria-controls="words-material"
           >
             <Icon name={materialOpen ? "close" : "plus"} />
-            {materialOpen ? "Close material" : "Add material"}
+            {studentBuild
+              ? materialOpen
+                ? "Close import"
+                : "Import vocabulary"
+              : materialOpen
+                ? "Close material"
+                : "Add material"}
           </Button>
           <button
             className="text-link"
@@ -339,9 +346,18 @@ export function Words({
       )}
       {materialOpen && (
         <div id="words-material">
-          <VocabularyCapture onExtract={stagePayload} notify={notify} />
-          <details className="words-advanced-import">
-            <summary>Advanced · import vocabulary JSON</summary>
+          {!studentBuild && (
+            <VocabularyCapture onExtract={stagePayload} notify={notify} />
+          )}
+          <details
+            className="words-advanced-import"
+            open={studentBuild || undefined}
+          >
+            <summary>
+              {studentBuild
+                ? "Import a vocabulary file"
+                : "Advanced · import vocabulary JSON"}
+            </summary>
             <p>
               Use a prepared vocabulary file.{" "}
               <a href="/vocabulary-import-example.json" download>
@@ -722,7 +738,9 @@ export function Words({
           </h2>
           <p>
             {query
-              ? "This searches your saved library, not every Arabic word. Add your own word and meaning, or ask Noor for an explanation."
+              ? requestLookup
+                ? "Add your own word and meaning, or ask Noor for an explanation."
+                : "Try another spelling or add the word and its meaning to your library."
               : filtersActive
                 ? "Clear a filter to see more of your library."
                 : "Add words to your library to start studying."}
@@ -730,7 +748,7 @@ export function Words({
           {query.trim() && (
             <Button onClick={() => openWordForm(query)}>Add this word</Button>
           )}
-          {query.trim() && (
+          {query.trim() && requestLookup && (
             <Button onClick={() => requestLookup(query)}>
               Ask Noor about this word
               <Icon name="arrow" size={17} />

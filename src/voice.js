@@ -177,7 +177,7 @@ function supportedRecordingType() {
   ].find((type) => MediaRecorder.isTypeSupported(type));
 }
 
-export function useTutorVoice({ health, notify } = {}) {
+export function useTutorVoice({ health, notify, deviceVoicesOnly = false } = {}) {
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -262,7 +262,15 @@ export function useTutorVoice({ health, notify } = {}) {
         utterance.rate = 0.75;
         const arabicVoice = window.speechSynthesis
           .getVoices()
-          .find((voice) => voice.lang.startsWith("ar"));
+          .find(
+            (voice) =>
+              voice.lang.startsWith("ar") &&
+              (!deviceVoicesOnly || voice.localService),
+          );
+        if (deviceVoicesOnly && !arabicVoice) {
+          report("Install an Arabic voice on your device to use read-aloud.");
+          return false;
+        }
         if (arabicVoice) utterance.voice = arabicVoice;
         const job = { utterance, levelRef: audioLevelRef };
         speechJob.current = job;
@@ -446,7 +454,7 @@ export function useTutorVoice({ health, notify } = {}) {
         return false;
       }
     },
-    [health?.provider, health?.mode, report, stopSpeaking],
+    [health?.provider, health?.mode, deviceVoicesOnly, report, stopSpeaking],
   );
 
   const stopRecording = useCallback(() => {

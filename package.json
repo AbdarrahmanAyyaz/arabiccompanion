@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node server.mjs",
     "build": "vite build",
+    "build:student": "vite build --mode student --outDir dist/student",
     "build:hosted": "node scripts/build-hosted.mjs",
     "preview": "node server.mjs --production",
     "local": "node scripts/start-local.mjs",

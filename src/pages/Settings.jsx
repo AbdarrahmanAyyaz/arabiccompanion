@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { levels } from "../data.js";
 import { PageTitle, Button } from "../components/ui.jsx";
-import { Icon } from "../icons.jsx";
+import { studentBuild } from "../app-config.js";
 import { SonnetConnection } from "../components/SonnetConnection.jsx";
 import { GeminiVoiceConnection } from "../components/GeminiVoiceConnection.jsx";
 import { AnamConnection } from "../components/AnamConnection.jsx";
@@ -52,41 +52,45 @@ export function Settings({
           </button>
         </div>
       </section>
-      {accountSync.account.mode === "hosted" ? (
-        <section className="settings-section">
-          <h2>Noor’s connected services</h2>
-          <p>
-            Text tutor:{" "}
-            {health.mode === "live" ? health.model : "checking connection"}.
-            Voice:{" "}
-            {voiceHealth.mode === "live"
-              ? "Gemini connected"
-              : "checking connection"}
-            .
-          </p>
-          <p>
-            Service keys stay private on the hosted server, separate from your
-            learning data.
-          </p>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              checkConnection();
-              checkVoiceConnection();
-            }}
-          >
-            Check connections
-          </Button>
-        </section>
-      ) : (
-        <>
-          <SonnetConnection health={health} checkConnection={checkConnection} />
-          <GeminiVoiceConnection
-            health={voiceHealth}
-            checkConnection={checkVoiceConnection}
-          />
-        </>
-      )}
+      {!studentBuild &&
+        (accountSync.account.mode === "hosted" ? (
+          <section className="settings-section">
+            <h2>Noor’s connected services</h2>
+            <p>
+              Text tutor:{" "}
+              {health.mode === "live" ? health.model : "checking connection"}.
+              Voice:{" "}
+              {voiceHealth.mode === "live"
+                ? "Gemini connected"
+                : "checking connection"}
+              .
+            </p>
+            <p>
+              Service keys stay private on the hosted server, separate from your
+              learning data.
+            </p>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                checkConnection();
+                checkVoiceConnection();
+              }}
+            >
+              Check connections
+            </Button>
+          </section>
+        ) : (
+          <>
+            <SonnetConnection
+              health={health}
+              checkConnection={checkConnection}
+            />
+            <GeminiVoiceConnection
+              health={voiceHealth}
+              checkConnection={checkVoiceConnection}
+            />
+          </>
+        ))}
       <div className="voice-preview-action">
         <Button
           variant="secondary"
@@ -124,7 +128,7 @@ export function Settings({
           </div>
         )}
       </div>
-      {accountSync.account.mode !== "hosted" && (
+      {!studentBuild && accountSync.account.mode !== "hosted" && (
         <AnamConnection notify={notify} />
       )}
       <section className="settings-section">
@@ -140,11 +144,15 @@ export function Settings({
             "English support",
             "Show translations and short explanations alongside Arabic.",
           ],
-          [
-            "audio",
-            "Read Noor’s replies aloud",
-            "Play replies using your selected voice service.",
-          ],
+          ...(!studentBuild
+            ? [
+                [
+                  "audio",
+                  "Read Noor’s replies aloud",
+                  "Play replies using your selected voice service.",
+                ],
+              ]
+            : []),
         ].map(([key, title, description]) => (
           <div className="setting-row" key={key}>
             <div>
@@ -184,24 +192,29 @@ export function Settings({
       <section className="settings-section">
         <h2>Your space, your data</h2>
         <p className="muted">
-          {accountSync.account.mode === "hosted"
-            ? "Words, notes, conversations and progress sync to your signed-in account. This browser keeps a private account-specific cache. "
-            : "Words, notes, conversations and progress are saved in this browser. Export and import a learning backup to move them between browsers. "}
-          {voiceHealth.provider === "gemini"
-            ? "When you use voice, recordings and spoken replies are processed by Google Gemini."
-            : "Voice recognition uses your browser’s speech service."}
+          {studentBuild
+            ? "Your words and progress are saved in this browser. Read-aloud uses an Arabic voice installed on your device."
+            : accountSync.account.mode === "hosted"
+              ? "Words, notes, conversations and progress sync to your signed-in account. This browser keeps a private account-specific cache. "
+              : "Words, notes, conversations and progress are saved in this browser. Export and import a learning backup to move them between browsers. "}
+          {!studentBuild &&
+            (voiceHealth.provider === "gemini"
+              ? "When you use voice, recordings and spoken replies are processed by Google Gemini."
+              : "Voice recognition uses your browser’s speech service.")}
         </p>
         <div className="local-data-summary">
           <span>{data.entries.length} saved entries</span>
           <span>{data.reviews} review answers</span>
-          <span>
-            {data.chat.length +
-              data.chatArchive.reduce(
-                (count, item) => count + item.messages.length,
-                0,
-              )}{" "}
-            conversation messages
-          </span>
+          {!studentBuild && (
+            <span>
+              {data.chat.length +
+                data.chatArchive.reduce(
+                  (count, item) => count + item.messages.length,
+                  0,
+                )}{" "}
+              conversation messages
+            </span>
+          )}
         </div>
         <button className="text-link" onClick={exportData}>
           Export my learning data
@@ -210,8 +223,9 @@ export function Settings({
           (confirm ? (
             <div className="reset-confirm">
               <p>
-                Clear all saved progress, words, notes, and conversations on
-                this browser?
+                {studentBuild
+                  ? "Clear all saved words and progress on this browser?"
+                  : "Clear all saved progress, words, notes, and conversations on this browser?"}
               </p>
               <Button variant="secondary" onClick={() => setConfirm(false)}>
                 Keep my progress
@@ -227,7 +241,7 @@ export function Settings({
             </div>
           ) : (
             <button className="text-link" onClick={() => setConfirm(true)}>
-              Reset this prototype
+              {studentBuild ? "Reset local data" : "Reset this prototype"}
             </button>
           ))}
       </section>

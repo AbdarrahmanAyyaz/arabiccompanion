@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Button } from "./ui.jsx";
+import { studentBuild } from "../app-config.js";
 const label = (path, state) =>
   path.startsWith("progress/")
     ? `Recall: ${state.entries.find((e) => e.id === path.slice(9))?.arabic ?? "saved word"}`
@@ -69,9 +70,9 @@ export function AccountSyncPanel({ sync, exportData }) {
         </>
       ) : (
         <p>
-          Account sign-in and cross-device sync will be connected later. For
-          now, you can move your full library and progress between browsers with
-          a learning backup.
+          {studentBuild
+            ? "Move your library and progress between browsers with a learning backup."
+            : "Account sign-in and cross-device sync will be connected later. For now, you can move your full library and progress between browsers with a learning backup."}
         </p>
       )}
       <p>

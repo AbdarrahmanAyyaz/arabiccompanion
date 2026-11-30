@@ -98,17 +98,19 @@ export function Practice(props) {
             Make flashcard.
           </p>
         )}
-        <button
-          className="text-link"
-          disabled={!words.length}
-          onClick={() =>
-            props.requestCoaching(
-              `Help me use these saved words in a short fuṣḥā conversation: ${words.map((w) => `${w.arabic} (${w.english})`).join("; ")}. Start with one short question and wait for my answer. Explain unfamiliar words only when I ask.`,
-            )
-          }
-        >
-          Use today’s words with Noor <Icon name="arrow" />
-        </button>
+        {props.requestCoaching && (
+          <button
+            className="text-link"
+            disabled={!words.length}
+            onClick={() =>
+              props.requestCoaching(
+                `Help me use these saved words in a short fuṣḥā conversation: ${words.map((w) => `${w.arabic} (${w.english})`).join("; ")}. Start with one short question and wait for my answer. Explain unfamiliar words only when I ask.`,
+              )
+            }
+          >
+            Use today’s words with Noor <Icon name="arrow" />
+          </button>
+        )}
       </section>
       <VerbStudySection
         initialVerb={requestedVerb}
@@ -200,14 +202,19 @@ export function WordReview({
         <Completion
           title="Word review complete"
           text={`You reviewed ${queue.length} ${queue.length === 1 ? "word" : "words"} and recalled ${recalled}. Words that need another look are saved for review.`}
-          primary="Use them in a conversation"
-          onPrimary={() =>
-            requestCoaching(
-              `I just reviewed these Arabic words: ${queue.map((item) => `${item.arabic} (${item.english})`).join("; ")}. Guide a short fuṣḥā speaking exercise using them. Ask one question in Arabic, wait for my answer, and give useful feedback before continuing.`,
-            )
+          primary={
+            requestCoaching ? "Use them in a conversation" : "Practice again"
           }
-          secondary="Practice again"
-          onSecondary={restart}
+          onPrimary={
+            requestCoaching
+              ? () =>
+                  requestCoaching(
+                    `I just reviewed these Arabic words: ${queue.map((item) => `${item.arabic} (${item.english})`).join("; ")}. Guide a short fuṣḥā speaking exercise using them. Ask one question in Arabic, wait for my answer, and give useful feedback before continuing.`,
+                  )
+              : restart
+          }
+          secondary={requestCoaching ? "Practice again" : "Back to practice"}
+          onSecondary={requestCoaching ? restart : () => navigate("practice")}
         />
       </>
     );

@@ -3,6 +3,7 @@ import { chapter, lessonSteps, displayArabic } from "../data.js";
 import { Arabic, PageTitle, Button, Completion } from "../components/ui.jsx";
 import { WordTile } from "../components/WordTile.jsx";
 import { Icon } from "../icons.jsx";
+import { studentBuild } from "../app-config.js";
 
 export function Lesson(props) {
   if (props.data.selectedSetId !== "feelings")
@@ -10,7 +11,11 @@ export function Lesson(props) {
       <>
         <PageTitle
           title="Make these words your own."
-          description="This collection is ready for word practice and conversation. A structured lesson has not been authored for it yet."
+          description={
+            studentBuild
+              ? "Review the flashcards in this collection."
+              : "This collection is ready for word practice and conversation. A structured lesson has not been authored for it yet."
+          }
         />
         <Button onClick={() => props.navigate("review")}>
           Practice this collection
@@ -38,18 +43,21 @@ function FeelingsLesson({ data, update, navigate, speak }) {
       <Completion
         title="A little more Arabic is yours."
         text="You practiced feelings, built a sentence, and recalled a useful expression."
-        primary="Try it with Noor"
-        onPrimary={() => navigate("talk")}
-        secondary="Back to Home"
-        onSecondary={() => navigate("home")}
+        primary={studentBuild ? "Back to practice" : "Try it with Noor"}
+        onPrimary={() => navigate(studentBuild ? "practice" : "talk")}
+        secondary={studentBuild ? "Review words" : "Back to Home"}
+        onSecondary={() => navigate(studentBuild ? "review" : "home")}
       />
     );
   const correct = step === 1 ? "بِالْفَرَحِ" : "أَتَمَنَّى لَكَ التَّوْفِيقَ.";
   return (
     <>
-      <button className="back-link" onClick={() => navigate("home")}>
+      <button
+        className="back-link"
+        onClick={() => navigate(studentBuild ? "practice" : "home")}
+      >
         <Icon name="back" size={17} />
-        Home
+        {studentBuild ? "Practice" : "Home"}
       </button>
       <PageTitle title="Make room for a little joy." description={chapter} />
       <div className="lesson-stepper">

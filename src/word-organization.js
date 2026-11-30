@@ -1,6 +1,7 @@
 import { initialWords } from "./data.js";
 import { pilotMetadata } from "./pilot-metadata.js";
 import { verbLessons } from "./verb-data.js";
+import { classNotionPage } from "./app-config.js";
 
 const book1Lessons = {
   1: "Getting Acquainted",
@@ -73,7 +74,9 @@ export const defaultWordScope = {
   filter: "All words",
   query: "",
 };
-export const notionVocabularyId = "notion:3dd2a61471dc81678298e00731a9c245";
+export const notionVocabularyId = classNotionPage
+  ? `notion:${classNotionPage}`
+  : "private-class-notion";
 
 const tidy = (value) =>
   typeof value === "string" ? value.trim().replace(/\s+/gu, " ") : "";
@@ -267,7 +270,10 @@ export function getStoredPlacements(entry) {
       placements.push(labelLesson("book2", "2", "vocabulary"));
     return distinctPlacements(placements);
   }
-  if (entry.source?.id === notionVocabularyId) {
+  if (
+    typeof entry.source?.id === "string" &&
+    entry.source.id.startsWith("notion:")
+  ) {
     const paths = locator.split(/\s+[—–]\s+line\s+\d+\.\s*/iu);
     // Only complete occurrences ending in a line reference are parsed.
     const placements = [entry.category, ...paths.slice(0, -1)]

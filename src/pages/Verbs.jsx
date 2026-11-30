@@ -5,6 +5,7 @@ import { Book2Practice } from "../components/Book2Practice.jsx";
 import { ClassGrammarReference } from "../components/ClassGrammarReference.jsx";
 import { book2GrammarTopics } from "../book2-grammar-data.js";
 import { displayArabic } from "../data.js";
+import { studentBuild } from "../app-config.js";
 import {
   verbLessons,
   pronouns,
@@ -150,19 +151,21 @@ export function Verbs({ data, update, speak, navigate, grammarTopic }) {
           <Arabic>الضَّمَائِر</Arabic>
           <span>Pronouns</span>
         </button>
-        <button
-          aria-pressed={topic === "class-reference"}
-          onClick={() => setTopic("class-reference")}
-        >
-          <Arabic>مَرْجِعُ النَّحْوِ</Arabic>
-          <span>Class reference</span>
-        </button>
+        {!studentBuild && (
+          <button
+            aria-pressed={topic === "class-reference"}
+            onClick={() => setTopic("class-reference")}
+          >
+            <Arabic>مَرْجِعُ النَّحْوِ</Arabic>
+            <span>Class reference</span>
+          </button>
+        )}
       </div>
       {topic === "book2" ? (
         <Book2Practice data={data} update={update} speak={speak} initialTopic={grammarTopic} />
       ) : topic === "pronouns" ? (
         <PronounPanel data={data} update={update} speak={speak} />
-      ) : topic === "class-reference" ? (
+      ) : !studentBuild && topic === "class-reference" ? (
         <ClassGrammarReference />
       ) : (
         <>

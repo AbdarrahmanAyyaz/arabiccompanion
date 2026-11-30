@@ -98,10 +98,20 @@ The local app reads private, manually captured sources under ignored `data/priva
 
 Version 1 saves migrate with an exact local backup. Corrupt or unsupported saves stay preserved until explicit recovery; failed saves show persistent export/retry controls. Large dictionaries and raw OCR do not belong in localStorage. Stale-tab checks protect against older snapshots, although localStorage does not offer atomic multi-writer transactions. Settings supports full learning-backup import with a merge preview, explicit conflict choices, and a downloaded copy of the current browser state before replacement. Replaying a backup does not add its review counts again.
 
+## Student pilot
+
+Run `pnpm build:student` and upload `dist/student` to
+[Netlify Drop](https://app.netlify.com/drop). The student build includes
+starter flashcards, verb conjugations, and grammar practice. Students can add
+words by hand or import vocabulary JSON. Progress, preferences, and vocabulary
+additions are saved in their browser. The build uses device read-aloud voices
+when available and needs only static hosting.
+
 ## Validation
 
 Run `node scripts/push-readiness.mjs` to check the branch diff, enforce the
-project’s ignored file rules, and build a temporary copy of the production assets.
+project’s ignored file rules, and build temporary copies of the production and
+student assets.
 Add `--committed` to require a clean working tree and `--tests` to include the
 existing suite.
 

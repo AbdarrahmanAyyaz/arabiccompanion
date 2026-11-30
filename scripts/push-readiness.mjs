@@ -105,7 +105,7 @@ function checkGit() {
   };
 }
 
-function buildApp() {
+function buildApp(mode) {
   const vite = path.join(root, "node_modules/vite/bin/vite.js");
   if (!existsSync(vite))
     throw new Error(
@@ -116,13 +116,17 @@ function buildApp() {
     run(process.execPath, [
       vite,
       "build",
+      "--mode",
+      mode,
       "--outDir",
       output,
       "--emptyOutDir",
       "--logLevel",
       "warn",
     ]);
-    console.log("Production build passed.");
+    console.log(
+      mode === "student" ? "Student build passed." : "Production build passed.",
+    );
   } finally {
     rmSync(output, { recursive: true, force: true });
   }
@@ -145,7 +149,8 @@ try {
   }
   const { head, changedPaths, changeScope } = checkGit();
   await reportPushProject(root, changedPaths, changeScope);
-  buildApp();
+  buildApp("production");
+  buildApp("student");
   if (flags.has("--tests")) checkTests();
   if (flags.has("--committed")) requireCleanCommit(head);
   console.log("Push readiness checks passed.");

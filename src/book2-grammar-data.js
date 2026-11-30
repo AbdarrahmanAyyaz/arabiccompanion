@@ -1,12 +1,17 @@
 import { classGrammarTopics } from "./class-grammar-practice.js";
+import { classNotionPage } from "./app-config.js";
 
 // Original exercises adapted from the learner's Book 2 Notion notes and
 // supplied class materials.
 // Canonical choices are reviewed here; no model generates graded answers.
 const source = (locator) => ({
-  id: "notion:3dd2a61471dc81678298e00731a9c245",
-  title: "My Notion · Book 2 grammar notes",
-  url: "https://app.notion.com/p/3dd2a61471dc81678298e00731a9c245?pvs=204",
+  id: classNotionPage ? `notion:${classNotionPage}` : "book2-grammar-notes",
+  title: classNotionPage
+    ? "My Notion · Book 2 grammar notes"
+    : "Book 2 grammar notes",
+  url: classNotionPage
+    ? `https://app.notion.com/p/${classNotionPage}?pvs=204`
+    : "",
   revision: "2026-11-05T20:26:05.634Z",
   locator,
   note: "Original exercises adapted from personal notes and AI-reviewed; not independently verified textbook content.",

@@ -1,8 +1,10 @@
+import { classNotionPage } from "./app-config.js";
+
 // AI-reviewed starter metadata. This is not human verification or a textbook import.
 export const pilotSource = {
   id: "class-notes-pilot",
   title: "Class notes · reviewed starter set",
-  url: "https://www.notion.so/3dd2a61471dc81678298e00731a9c245",
+  url: classNotionPage ? `https://www.notion.so/${classNotionPage}` : "",
   locator:
     "Starter vocabulary adapted from class notes; examples are authored practice, not textbook quotations.",
 };

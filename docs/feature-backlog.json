@@ -27,9 +27,11 @@
     "paths": [
       "src/App.jsx",
       "src/pages/Settings.jsx",
+      "src/app-config.js",
+      "package.json",
       "scripts/build-hosted.mjs",
       "cloud/worker.mjs"
     ],
-    "next": "Remove the remaining paid AI features from the hosted build and verify that vocabulary and grammar practice save progress in the browser."
+    "next": "Publish the verified student build to Netlify and check that students can open and use the public link."
   }
 ]

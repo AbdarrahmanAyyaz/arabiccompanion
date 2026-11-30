@@ -1,3 +1,5 @@
+import { classNotionPage } from "./app-config.js";
+
 // Authored fuṣḥā practice, AI-reviewed on 2026-11-02; not human verification.
 // Explicit active-voice paradigms: past, indicative present, second-person command.
 export const pronouns = [
@@ -78,7 +80,7 @@ const authoredSource = {
 };
 const classSource = (locator) => ({
   title: "Class notes · verb practice",
-  url: "https://www.notion.so/3dd2a61471dc81678298e00731a9c245",
+  url: classNotionPage ? `https://www.notion.so/${classNotionPage}` : "",
   locator: `${locator} The lemma, conjugation tables and examples are authored fuṣḥā practice, AI-reviewed rather than human verified; not textbook quotations.`,
 });
 

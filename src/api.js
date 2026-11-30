@@ -1,8 +1,12 @@
+import { studentBuild } from "./app-config.js";
+
 let expectedAccount = null;
 export function configureApiAccount(id) {
   expectedAccount = id ?? null;
 }
 export async function apiFetch(input, options = {}) {
+  if (studentBuild)
+    throw new Error("This feature requires a connected server.");
   if (!expectedAccount) return fetch(input, options);
   const url = new URL(
     typeof input === "string" ? input : input.url,

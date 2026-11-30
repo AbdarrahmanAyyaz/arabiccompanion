@@ -21,7 +21,9 @@ import { Verbs } from "./pages/Verbs.jsx";
 import { useTutorVoice } from "./voice.js";
 import { useAccountSync } from "./account-sync.js";
 import { defaultWordScope, notionVocabularyId } from "./word-organization.js";
-const liveEnabled = import.meta.env.VITE_ENABLE_LIVE !== "false";
+import { studentBuild } from "./app-config.js";
+const liveEnabled =
+  !studentBuild && import.meta.env.VITE_ENABLE_LIVE !== "false";
 const LiveConversation = liveEnabled
   ? React.lazy(() => import("./pages/LiveConversation.jsx"))
   : null;
@@ -29,7 +31,7 @@ const LiveConversation = liveEnabled
 const nav = [
   ["practice", "leaf", "Practice"],
   ["words", "book", "Words"],
-  ["talk", "chat", "Chat"],
+  ...(studentBuild ? [] : [["talk", "chat", "Chat"]]),
   ...(liveEnabled ? [["live", "phone", "Live"]] : []),
 ];
 const practiceViews = new Set(["practice", "verbs", "review", "lesson"]);
@@ -54,7 +56,11 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     [data, setData] = useState(boot.state),
     [toast, setToast] = useState("");
   const [health, setHealth] = useState({ mode: "loading" });
-  const [voiceHealth, setVoiceHealth] = useState({ mode: "loading" });
+  const [voiceHealth, setVoiceHealth] = useState(
+    studentBuild
+      ? { mode: "browser", provider: "browser" }
+      : { mode: "loading" },
+  );
   const [lookupDraft, setLookupDraft] = useState("");
   // Open text/notes drafts stay in memory when switching pages; never exported.
   const [chatDraft, setChatDraft] = useState("");
@@ -68,6 +74,7 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
   const [studyIndex, setStudyIndex] = useState(null);
   const hasClassWords = useMemo(
     () =>
+      !studentBuild &&
       data.entries.some(({ source }) =>
         [notionVocabularyId, "silsilat-class-vocabulary"].includes(source.id),
       ),
@@ -252,10 +259,10 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     }
   }, []);
   useEffect(() => {
-    checkConnection();
+    if (!studentBuild) checkConnection();
   }, [checkConnection]);
   useEffect(() => {
-    checkVoiceConnection();
+    if (!studentBuild) checkVoiceConnection();
   }, [checkVoiceConnection]);
   useEffect(() => {
     if (account.mode !== "local" || !hasClassWords) return;
@@ -384,7 +391,11 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
         "noor-before-import-backup.json",
       ),
   });
-  const speech = useTutorVoice({ health: voiceHealth, notify });
+  const speech = useTutorVoice({
+    health: voiceHealth,
+    notify,
+    deviceVoicesOnly: studentBuild,
+  });
   const speak = speech.speak;
   useEffect(() => {
     speech.stopSpeaking();
@@ -467,8 +478,8 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     checkVoiceConnection,
     health,
     checkConnection,
-    requestLookup,
-    requestCoaching,
+    requestLookup: studentBuild ? null : requestLookup,
+    requestCoaching: studentBuild ? null : requestCoaching,
     requestMaterial,
     requestWord,
     startWordReview,
@@ -707,7 +718,7 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
           )}
           {view === "practice" && <Practice {...props} />}
           {view === "review" && <WordReview {...props} />}
-          {view === "talk" && <Talk {...props} />}
+          {!studentBuild && view === "talk" && <Talk {...props} />}
           {view === "words" && <Words {...props} />}
           {view === "lesson" && <Lesson key={data.selectedSetId} {...props} />}
           {view === "settings" && <Settings {...props} />}
