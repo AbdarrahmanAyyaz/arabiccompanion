@@ -1,11 +1,16 @@
 import { reviewWord, selectPracticeWords } from "./content.js";
 import { defaultWordScope } from "./word-organization.js";
 
-const maximumCards = 10;
 const record = (value) =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const timestamp = (value) => Number.isFinite(value) && value >= 0;
 const statuses = new Set(["New", "Review", "Practiced"]);
+const validReviewLimit = (limit) =>
+  limit === "all" || (Number.isSafeInteger(limit) && limit > 0);
+
+export function reviewCardCount(limit, available) {
+  return limit === "all" ? available : Math.min(limit, available);
+}
 
 export function validRecallProgress(progress) {
   return (
@@ -29,16 +34,14 @@ export function validWordReview(round, knownIds) {
     typeof id === "string" &&
     /^[\w-]{1,100}$/u.test(id) &&
     ["practice", "words"].includes(origin) &&
-    Number.isInteger(limit) &&
-    limit >= 1 &&
-    limit <= maximumCards &&
+    validReviewLimit(limit) &&
     record(scope) &&
     Object.entries(scope).every(
       ([key, value]) =>
         Object.hasOwn(defaultWordScope, key) && typeof value === "string",
     ) &&
     Array.isArray(wordIds) &&
-    wordIds.length <= limit &&
+    wordIds.length <= reviewCardCount(limit, knownIds.size) &&
     new Set(wordIds).size === wordIds.length &&
     wordIds.every((wordId) => knownIds.has(wordId)) &&
     Array.isArray(answers) &&
@@ -61,13 +64,16 @@ export function createWordReview(
   { scope = {}, limit = 5, origin = "practice" } = {},
   { id = crypto.randomUUID(), now = Date.now() } = {},
 ) {
-  const size =
-    Number.isInteger(limit) && limit > 0 ? Math.min(limit, maximumCards) : 5;
-  const wordIds = selectPracticeWords(state, size, {
-    all: true,
-    scope,
-    now,
-  }).map(({ id }) => id);
+  const size = validReviewLimit(limit) ? limit : 5;
+  const wordIds = selectPracticeWords(
+    state,
+    reviewCardCount(size, state.entries.length),
+    {
+      all: true,
+      scope,
+      now,
+    },
+  ).map(({ id }) => id);
   return {
     id,
     wordIds,

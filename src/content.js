@@ -212,7 +212,11 @@ export function reviewWord(
   now = Date.now(),
   { all = false } = {},
 ) {
-  if (!getWords(state, { all }).some((w) => w.id === id)) return {};
+  if (
+    !state.entries.some((entry) => entry.id === id && isFlashcard(entry)) ||
+    (!all && !getSelectedCollection(state).entryIds.includes(id))
+  )
+    return {};
   const streak = remembered ? (state.progress[id]?.recallStreak ?? 0) + 1 : 0;
   const days = [1, 3, 7, 14, 30][Math.min(Math.max(streak - 1, 0), 4)];
   return {

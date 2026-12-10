@@ -318,6 +318,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 14px;
   margin: 0 0 22px;
   padding: 15px 17px;
@@ -330,6 +331,21 @@
   margin: 0;
   color: #526a4c;
   font-size: 12px;
+}
+
+.words-review-actions {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  gap: 10px;
+}
+
+.words-review-actions .button {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
 }
 
 @media (max-width: 600px) {
@@ -357,5 +373,10 @@
   .words-review-next {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .words-review-actions {
+    display: grid;
+    width: 100%;
   }
 }

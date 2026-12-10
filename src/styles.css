@@ -1833,11 +1833,6 @@ main {
   .page-title {
     flex-wrap: wrap;
   }
-  .words-review-next > .button {
-    max-width: 100%;
-    min-width: 0;
-    white-space: normal;
-  }
 }
 @media (max-width: 700px) {
   /* The hosted badge occupies the bottom 64px when it is visible. */
@@ -3131,7 +3126,4 @@ main {
   margin-top: 8px;
   max-width: 100%;
   padding: 10px;
-}
-.daily-library-plan input {
-  margin-right: 8px;
 }

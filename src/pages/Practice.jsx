@@ -3,8 +3,10 @@ import { selectPracticeWords } from "../content.js";
 import { PageTitle, Button } from "../components/ui.jsx";
 import { Icon } from "../icons.jsx";
 import { DailyPractice } from "../components/DailyPractice.jsx";
+import { ReviewLength } from "../components/ReviewLength.jsx";
 import { VerbStudySection } from "../components/VerbStudySection.jsx";
-import { wordReviewInProgress } from "../word-review.js";
+import { matchesWordStudy } from "../word-organization.js";
+import { reviewCardCount, wordReviewInProgress } from "../word-review.js";
 
 function focusVerbStudy() {
   const section = document.getElementById("verb-study");
@@ -14,8 +16,10 @@ function focusVerbStudy() {
 
 export function Practice(props) {
   const { requestedVerb, consumeVerbRequest } = props;
-  const [book, setBook] = useState("all"),
-    [longer, setLonger] = useState(false);
+  const previousRound =
+    props.data.wordReview?.origin === "practice" ? props.data.wordReview : null;
+  const [book, setBook] = useState(previousRound?.scope.group ?? "all");
+  const [limit, setLimit] = useState(previousRound?.limit ?? 3);
   useEffect(() => {
     if (!requestedVerb) return;
     const frame = requestAnimationFrame(() => {
@@ -24,13 +28,23 @@ export function Practice(props) {
     });
     return () => cancelAnimationFrame(frame);
   }, [requestedVerb, consumeVerbRequest]);
-  const words = selectPracticeWords(props.data, longer ? 10 : 3, {
-    all: true,
-    book,
-  });
+  const available = props.data.words.filter(
+    (word) =>
+      !word.study.archived && matchesWordStudy(word.study, { group: book }),
+  ).length;
+  const count = reviewCardCount(limit, available);
   const resuming = wordReviewInProgress(props.data.wordReview);
   const startReview = () =>
-    props.startWordReview({ scope: { group: book }, limit: longer ? 10 : 3 });
+    props.startWordReview({ scope: { group: book }, limit });
+  function practiceConversation() {
+    const words = selectPracticeWords(props.data, Math.min(count, 10), {
+      all: true,
+      book,
+    });
+    props.requestCoaching(
+      `Help me use these saved words in a short fuṣḥā conversation: ${words.map((w) => `${w.arabic} (${w.english})`).join("; ")}. Start with one short question and wait for my answer. Explain unfamiliar words only when I ask.`,
+    );
+  }
   return (
     <>
       <PageTitle
@@ -45,8 +59,8 @@ export function Practice(props) {
         >
           {resuming
             ? "Resume word review"
-            : words.length
-              ? `Review ${words.length} ${words.length === 1 ? "word" : "words"}`
+            : count
+              ? `Review ${count.toLocaleString()} ${count === 1 ? "word" : "words"}`
               : "Open word review"}
         </Button>
         <Button variant="secondary" onClick={() => props.openGrammar()}>
@@ -76,25 +90,21 @@ export function Practice(props) {
             <option value="book1">Book 1 flashcards</option>
             <option value="book2">Book 2 flashcards</option>
           </select>
-          <label>
-            <input
-              type="checkbox"
-              checked={longer}
-              onChange={(e) => setLonger(e.target.checked)}
-            />
-            Longer word round · up to 10 cards
-          </label>
-          {resuming && (
-            <Button
-              variant="secondary"
-              disabled={props.studyLoading || !words.length}
-              onClick={startReview}
-            >
-              Start a new word round
-            </Button>
-          )}
+          <ReviewLength
+            value={limit}
+            available={available}
+            onChange={setLimit}
+            disabled={props.studyLoading}
+          />
+          <Button
+            variant="secondary"
+            disabled={props.studyLoading || !count}
+            onClick={startReview}
+          >
+            {resuming ? "Start a new word round" : "Start review"}
+          </Button>
         </details>
-        {!words.length && (
+        {!count && (
           <p>
             No flashcards in this selection yet. Find a word in Words and choose
             Make flashcard.
@@ -103,12 +113,8 @@ export function Practice(props) {
         {props.requestCoaching && (
           <button
             className="text-link"
-            disabled={!words.length}
-            onClick={() =>
-              props.requestCoaching(
-                `Help me use these saved words in a short fuṣḥā conversation: ${words.map((w) => `${w.arabic} (${w.english})`).join("; ")}. Start with one short question and wait for my answer. Explain unfamiliar words only when I ask.`,
-              )
-            }
+            disabled={!count}
+            onClick={practiceConversation}
           >
             Use today’s words with Noor <Icon name="arrow" />
           </button>

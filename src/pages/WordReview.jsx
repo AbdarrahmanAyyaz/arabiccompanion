@@ -64,6 +64,7 @@ export function WordReview({
     const backLabel = origin === "words" ? "Back to Words" : "Back to practice";
     function useInConversation() {
       const cards = wordIds
+        .slice(0, 10)
         .map((id) => data.words.find((item) => item.id === id))
         .filter(Boolean);
       requestCoaching(

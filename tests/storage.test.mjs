@@ -127,6 +127,73 @@ test("undo restores the previous recall schedule after a completed review", () =
   assert.deepEqual(undoWordReview(ratedAgain, round.id, 1), {});
 });
 
+test("a filtered book round can exceed ten cards and resume after reload", () => {
+  const state = defaults();
+  const lesson = {
+    id: "class-list",
+    title: "Class list",
+    url: "",
+    locator: "Book 1 · Lesson 3",
+  };
+  const cards = Array.from({ length: 32 }, (_, index) => ({
+    ...state.entries[0],
+    id: `book1-card-${index + 1}`,
+    english: `Class word ${index + 1}`,
+    reviewStatus: "sourced",
+    source: lesson,
+  }));
+  state.entries.push(
+    ...cards,
+    { ...cards[0], id: "pending-class-card", reviewStatus: "pending" },
+    {
+      ...cards[0],
+      id: "other-lesson-card",
+      source: { ...lesson, locator: "Book 1 · Lesson 4" },
+    },
+  );
+  const scope = { group: "book1", lesson: "3" };
+  const round = createWordReview(
+    state,
+    { scope, limit: 25 },
+    { id: "long-review", now: 100 },
+  );
+  assert.equal(round.wordIds.length, 25);
+  let session = { ...state, wordReview: round };
+  for (let position = 0; position < 11; position++) {
+    session = {
+      ...session,
+      ...rateWordReview(
+        session,
+        {
+          roundId: round.id,
+          position,
+          wordId: round.wordIds[position],
+          remembered: true,
+        },
+        200 + position,
+      ),
+    };
+  }
+  const store = memory();
+  assert.equal(persistState(session, store), true);
+  const resumed = loadStateResult(store);
+  assert.equal(resumed.status, "ready");
+  assert.deepEqual(resumed.state.wordReview.wordIds, round.wordIds);
+  assert.equal(resumed.state.wordReview.answers.length, 11);
+
+  const all = createWordReview(
+    resumed.state,
+    { scope, limit: "all" },
+    { id: "whole-lesson", now: 300 },
+  );
+  assert.deepEqual(new Set(all.wordIds), new Set(cards.map(({ id }) => id)));
+  assert.equal(
+    persistState({ ...resumed.state, wordReview: all }, store),
+    true,
+  );
+  assert.deepEqual(loadStateResult(store).state.wordReview, all);
+});
+
 test("daily practice resumes checked feedback and counts after a real storage roundtrip", () => {
   let state = defaults();
   Object.assign(

@@ -9,9 +9,11 @@ import {
 } from "../content.js";
 import { Arabic, PageTitle, Button } from "../components/ui.jsx";
 import { WordTile } from "../components/WordTile.jsx";
+import { ReviewLength } from "../components/ReviewLength.jsx";
 import { VocabularyCapture } from "../components/VocabularyCapture.jsx";
 import { Icon } from "../icons.jsx";
 import { studentBuild } from "../app-config.js";
+import { reviewCardCount } from "../word-review.js";
 import {
   defaultWordScope,
   lessonMaterials,
@@ -51,6 +53,9 @@ export function Words({
   setWordScope,
 }) {
   const { query, filter, group, lesson, topic, material, wordType } = wordScope;
+  const [reviewLimit, setReviewLimit] = useState(
+    data.wordReview?.origin === "words" ? data.wordReview.limit : 10,
+  );
   const [adding, setAdding] = useState(false),
     [addSeed, setAddSeed] = useState({ arabic: "", english: "" }),
     [visibleCount, setVisibleCount] = useState(60),
@@ -118,7 +123,7 @@ export function Words({
   const eligibleCount = words.filter(
     (word) => !word.study.archived && isFlashcard(word),
   ).length;
-  const reviewCount = Math.min(eligibleCount, 10);
+  const reviewCount = reviewCardCount(reviewLimit, eligibleCount);
   const filtersActive = Object.keys(defaultWordScope).some(
     (key) => wordScope[key] !== defaultWordScope[key],
   );
@@ -649,20 +654,28 @@ export function Words({
           </button>
         )}
         {reviewCount > 0 && (
-          <Button
-            disabled={studyLoading}
-            onClick={() =>
-              startWordReview({
-                scope: wordScope,
-                limit: reviewCount,
-                origin: "words",
-              })
-            }
-          >
-            Review {reviewCount} {reviewCount === 1 ? "card" : "cards"} from
-            this selection
-            <Icon name="arrow" />
-          </Button>
+          <div className="words-review-actions">
+            <ReviewLength
+              value={reviewLimit}
+              available={eligibleCount}
+              onChange={setReviewLimit}
+              disabled={studyLoading}
+            />
+            <Button
+              disabled={studyLoading}
+              onClick={() =>
+                startWordReview({
+                  scope: wordScope,
+                  limit: reviewLimit,
+                  origin: "words",
+                })
+              }
+            >
+              Review {reviewCount.toLocaleString()}{" "}
+              {reviewCount === 1 ? "card" : "cards"} from this selection
+              <Icon name="arrow" />
+            </Button>
+          </div>
         )}
       </div>
       {words.length ? (
