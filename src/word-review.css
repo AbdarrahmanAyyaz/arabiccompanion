@@ -96,6 +96,10 @@
   letter-spacing: normal;
 }
 
+.word-review-answer h2:focus {
+  outline: none;
+}
+
 .word-review-answer h2 .arabic {
   font-size: 1em;
 }
