@@ -13,7 +13,8 @@ import { persistStateIfCurrent, readStorageEvent } from "./storage-sync.js";
 import { getSelectedCollection, getWords } from "./content.js";
 import { Brand } from "./components/ui.jsx";
 import { Lesson } from "./pages/Lesson.jsx";
-import { Practice, WordReview } from "./pages/Practice.jsx";
+import { Practice } from "./pages/Practice.jsx";
+import { WordReview } from "./pages/WordReview.jsx";
 import { Words } from "./pages/Words.jsx";
 import { Talk } from "./pages/Talk.jsx";
 import { Settings } from "./pages/Settings.jsx";
@@ -23,6 +24,7 @@ import { useAccountSync } from "./account-sync.js";
 import { defaultWordScope, notionVocabularyId } from "./word-organization.js";
 import { studentBuild } from "./app-config.js";
 import { studentStudyIndex } from "./student-vocabulary.js";
+import { createWordReview, wordReviewInProgress } from "./word-review.js";
 const liveEnabled =
   !studentBuild && import.meta.env.VITE_ENABLE_LIVE !== "false";
 const LiveConversation = liveEnabled
@@ -45,15 +47,18 @@ const validViews = new Set([
   "lesson",
   "review",
 ]);
-const currentView = () =>
-  validViews.has(location.hash.slice(1)) ? location.hash.slice(1) : "practice";
+function currentView(wordReview) {
+  const hash = location.hash.slice(1);
+  if (hash !== "practice" && validViews.has(hash)) return hash;
+  return wordReviewInProgress(wordReview) ? "review" : "practice";
+}
 export function App({ store, initialBoot, account = { mode: "local" } }) {
   const [boot] = useState(() => initialBoot ?? loadStateResult(store));
   const [storageStatus, setStorageStatus] = useState(boot.status);
   const [recoveryRaw, setRecoveryRaw] = useState(boot.raw);
   const [unsaved, setUnsaved] = useState(false);
   const [tabConflict, setTabConflict] = useState(false);
-  const [view, setView] = useState(currentView),
+  const [view, setView] = useState(() => currentView(boot.state.wordReview)),
     [data, setData] = useState(boot.state),
     [toast, setToast] = useState("");
   const [health, setHealth] = useState({ mode: "loading" });
@@ -69,7 +74,6 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
   const [materialRequested, setMaterialRequested] = useState(false);
   const [wordFormRequested, setWordFormRequested] = useState(false);
   const [wordScope, setWordScope] = useState(defaultWordScope);
-  const [reviewOptions, setReviewOptions] = useState({ scope: {}, limit: 5 });
   const [grammarTopic, setGrammarTopic] = useState("");
   const [requestedVerb, setRequestedVerb] = useState("");
   const [studyIndex, setStudyIndex] = useState(studentStudyIndex);
@@ -151,6 +155,9 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     [store],
   );
   useEffect(() => {
+    const openingHash = `#${currentView(boot.state.wordReview)}`;
+    if (location.hash !== openingHash)
+      history.replaceState(history.state, "", openingHash);
     const h = () => {
       // Old Home/Journey links and empty/unknown hashes open the practice hub.
       if (!validViews.has(location.hash.slice(1)))
@@ -160,7 +167,7 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     h();
     addEventListener("hashchange", h);
     return () => removeEventListener("hashchange", h);
-  }, []);
+  }, [boot.state.wordReview]);
   useEffect(() => {
     const changed = (event) => {
       const result = readStorageEvent(
@@ -322,13 +329,6 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     () => setWordFormRequested(false),
     [],
   );
-  const startWordReview = useCallback(
-    ({ scope = {}, limit = 5, origin = "practice" } = {}) => {
-      setReviewOptions({ scope, limit, origin });
-      navigate("review");
-    },
-    [navigate],
-  );
   const requestLookup = useCallback(
     (query) => {
       const term = String(query).trim().slice(0, 120);
@@ -360,6 +360,21 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     setData(next);
     return true;
   }, []);
+  const startWordReview = useCallback(
+    (options) => {
+      const wordReview = createWordReview(
+        { ...dataRef.current, studyIndex },
+        options,
+      );
+      update({ wordReview });
+      navigate("review");
+    },
+    [navigate, studyIndex, update],
+  );
+  useEffect(() => {
+    if (view === "review" && !data.wordReview && !studyLoading)
+      startWordReview();
+  }, [view, data.wordReview, studyLoading, startWordReview]);
   const getCurrent = useCallback(() => dataRef.current, []);
   const adoptAccountState = useCallback(
     (state) => {
@@ -489,7 +504,6 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     openVerbStudy,
     requestedVerb,
     consumeVerbRequest,
-    reviewOptions,
     studyLoading,
     wordScope,
     setWordScope,
@@ -557,7 +571,9 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
       </div>
     );
   return (
-    <div className="app-shell">
+    <div
+      className={`app-shell${view === "review" ? " mobile-word-review" : ""}`}
+    >
       <a
         className="skip-link"
         href="#main"

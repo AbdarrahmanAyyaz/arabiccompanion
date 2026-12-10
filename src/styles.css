@@ -794,62 +794,6 @@ main {
 .completion .text-link {
   margin-top: 0;
 }
-.practice-meta {
-  display: flex;
-  justify-content: space-between;
-  color: #6d7b6f;
-  font-size: 12px;
-  max-width: 700px;
-  margin: 0 auto 13px;
-}
-.practice-progress {
-  max-width: 700px;
-  margin: 0 auto 22px;
-}
-.flashcard {
-  max-width: 700px;
-  min-height: 350px;
-  margin: auto;
-  text-align: center;
-  border: 1px solid var(--line);
-  background: #f4f6ed;
-  border-radius: 23px;
-  padding: 35px 25px;
-  box-shadow: 0 8px 30px #384b2510;
-}
-.flashcard h2 {
-  font-size: 43px;
-  margin-top: 25px;
-  letter-spacing: -1.3px;
-}
-.recall-decoration {
-  color: #98ad7c;
-  display: flex;
-  justify-content: center;
-  margin: 30px 0 22px;
-}
-.flashcard > p {
-  font-size: 13px;
-  color: #78836e;
-  margin: 10px 0 22px;
-}
-.flash-word {
-  display: block;
-  font-size: 58px;
-  line-height: 1.6;
-  margin-top: 12px;
-}
-.flash-example {
-  display: block;
-  font-size: 25px;
-  margin-top: 20px;
-}
-.recall-actions {
-  display: flex;
-  justify-content: center;
-  gap: 15px;
-  margin-top: 23px;
-}
 .add-word-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -997,36 +941,6 @@ main {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface-soft, #f5f7f1);
-}
-.word-root-missing {
-  color: var(--muted);
-  font-size: 12px;
-}
-.flashcard > .flash-word-context {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-.flashcard > .flash-word-root {
-  display: flex;
-  justify-content: center;
-  align-items: baseline;
-  gap: 8px;
-  margin: 13px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-.flash-word-root .arabic {
-  color: var(--ink);
-  font-size: 22px;
-}
-.flash-word-root .word-root-missing {
-  font-size: 12px;
-}
-.flashcard > .flash-root-source {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 11px;
 }
 .empty-state {
   min-height: 300px;
@@ -1888,6 +1802,20 @@ main {
   }
 }
 @media (max-width: 700px), (max-width: 950px) and (pointer: coarse) {
+  body:has(iframe#nl-badge-frame[data-nl-ready]) .mobile-word-review {
+    --netlify-badge-space: 64px;
+  }
+  .mobile-word-review :is(.sidebar, .mobile-brand, .topbar, .mobile-nav, .app-footer) {
+    display: none;
+  }
+  .mobile-word-review .workspace {
+    margin: 0;
+    padding: 0 16px;
+    max-width: none;
+  }
+  .mobile-word-review main {
+    min-height: 0;
+  }
   /* Keep form focus from zooming the page on iPhones. */
   .app-shell :is(select, .add-word-form input, .search-field input) {
     font-size: 16px;
@@ -2250,30 +2178,6 @@ main {
   }
   .completion .button {
     font-size: 12px;
-  }
-  .flashcard {
-    padding: 30px 20px;
-    min-height: 350px;
-  }
-  .flashcard h2 {
-    font-size: 38px;
-  }
-  .flash-word {
-    font-size: 52px;
-  }
-  .flash-example {
-    font-size: 25px;
-  }
-  .recall-actions {
-    gap: 10px;
-  }
-  .recall-actions .button {
-    font-size: 12px;
-    padding: 13px 19px;
-    gap: 9px;
-  }
-  .practice-meta {
-    font-size: 11px;
   }
   .word-organization-filters {
     padding: 14px;

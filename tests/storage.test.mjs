@@ -15,6 +15,14 @@ import {
   appendConversationReply,
 } from "../src/conversations.js";
 import { initialWords } from "../src/data.js";
+import { reviewWord } from "../src/content.js";
+import {
+  canUndoWordReview,
+  createWordReview,
+  rateWordReview,
+  undoWordReview,
+  wordReviewInProgress,
+} from "../src/word-review.js";
 import {
   startDailyPractice,
   gradeDailyPractice,
@@ -38,6 +46,86 @@ function memory(raw = null, failWrite = () => false) {
     },
   };
 }
+
+test("word review keeps its original queue, next card and book scope after reload", () => {
+  const state = defaults();
+  delete state.wordReview;
+  const store = memory(JSON.stringify(state));
+  const oldSave = loadStateResult(store);
+  assert.equal(oldSave.status, "ready");
+  assert.equal(oldSave.state.wordReview, null);
+
+  const round = createWordReview(
+    oldSave.state,
+    { scope: { group: "book2", lesson: "6" }, limit: 3, origin: "words" },
+    { id: "words-roundtrip", now: 100 },
+  );
+  assert.equal(round.wordIds.length, 3);
+  const started = { ...oldSave.state, wordReview: round };
+  const answer = {
+    roundId: round.id,
+    position: 0,
+    wordId: round.wordIds[0],
+    remembered: false,
+  };
+  const rated = { ...started, ...rateWordReview(started, answer, 200) };
+  assert.equal(persistState(rated, store), true);
+
+  const loaded = loadStateResult(store);
+  assert.equal(loaded.status, "ready");
+  assert.deepEqual(loaded.state.wordReview, rated.wordReview);
+  assert.equal(wordReviewInProgress(loaded.state.wordReview), true);
+  assert.equal(loaded.state.reviews, 1);
+  assert.deepEqual(rateWordReview(loaded.state, answer, 300), {});
+});
+
+test("undo restores the previous recall schedule after a completed review", () => {
+  const state = defaults();
+  const round = createWordReview(
+    state,
+    { limit: 1 },
+    { id: "undo-review", now: 100 },
+  );
+  const [wordId] = round.wordIds;
+  const before = {
+    status: "Practiced",
+    reviewCount: 2,
+    lastReviewedAt: 50,
+    recallStreak: 2,
+    dueAt: 150,
+  };
+  const started = {
+    ...state,
+    progress: { [wordId]: before },
+    reviews: 2,
+    wordReview: round,
+  };
+  const patch = rateWordReview(
+    started,
+    { roundId: round.id, position: 0, wordId, remembered: false },
+    200,
+  );
+  const rated = { ...started, ...patch };
+  const store = memory();
+  assert.equal(persistState(rated, store), true);
+  const { state: saved } = loadStateResult(store);
+  assert.equal(wordReviewInProgress(saved.wordReview), false);
+  assert.equal(canUndoWordReview(saved), true);
+
+  const undone = { ...saved, ...undoWordReview(saved, round.id, 1) };
+  assert.equal(wordReviewInProgress(undone.wordReview), true);
+  assert.deepEqual(undone.progress[wordId], before);
+  assert.deepEqual(undone.wordReview.answers, []);
+  assert.equal(undone.reviews, 2);
+  assert.deepEqual(undoWordReview(undone, round.id, 1), {});
+
+  const ratedAgain = {
+    ...saved,
+    ...reviewWord(saved, wordId, true, 300, { all: true }),
+  };
+  assert.equal(canUndoWordReview(ratedAgain), false);
+  assert.deepEqual(undoWordReview(ratedAgain, round.id, 1), {});
+});
 
 test("daily practice resumes checked feedback and counts after a real storage roundtrip", () => {
   let state = defaults();

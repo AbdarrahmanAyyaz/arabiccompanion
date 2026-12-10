@@ -273,6 +273,12 @@ export function mergeLearningStates(base, device, account, resolutions = {}) {
       l.book2Practice,
       r.book2Practice,
     ),
+    wordReview: pick(
+      "wordReview",
+      b.wordReview ?? null,
+      l.wordReview ?? null,
+      r.wordReview ?? null,
+    ),
     lessonStep: pick("lessonStep", b.lessonStep, l.lessonStep, r.lessonStep),
     lessonComplete: pick(
       "lessonComplete",

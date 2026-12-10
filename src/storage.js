@@ -4,6 +4,7 @@ import { includeStudentVocabulary } from "./student-vocabulary.js";
 import { validDailyPractice } from "./daily-practice.js";
 import { validBook2Practice } from "./book2-grammar.js";
 import { validLiveSessions } from "./live-history.js";
+import { validRecallProgress, validWordReview } from "./word-review.js";
 import {
   validChatMessages,
   validConversationState,
@@ -127,6 +128,7 @@ export const defaults = () => {
     verbProgress: {},
     dailyPractice: null,
     book2Practice: null,
+    wordReview: null,
     liveSessions: [],
     importRuns: [],
     notes: initialNotes,
@@ -286,6 +288,7 @@ function validV2(saved) {
   )
     return false;
   const ids = new Set(saved.entries.map((entry) => entry.id));
+  if (!validWordReview(saved.wordReview, ids)) return false;
   if (
     !Array.isArray(saved.collections) ||
     !saved.collections.every(
@@ -305,20 +308,7 @@ function validV2(saved) {
   if (
     !record(saved.progress) ||
     !Object.entries(saved.progress).every(
-      ([id, progress]) =>
-        ids.has(id) &&
-        record(progress) &&
-        statuses.has(progress.status) &&
-        Number.isInteger(progress.reviewCount) &&
-        progress.reviewCount >= 0 &&
-        (progress.dueAt === undefined ||
-          (Number.isFinite(progress.dueAt) && progress.dueAt >= 0)) &&
-        (progress.recallStreak === undefined ||
-          (Number.isSafeInteger(progress.recallStreak) &&
-            progress.recallStreak >= 0)) &&
-        (progress.lastReviewedAt === null ||
-          (Number.isFinite(progress.lastReviewedAt) &&
-            progress.lastReviewedAt >= 0)),
+      ([id, progress]) => ids.has(id) && validRecallProgress(progress),
     )
   )
     return false;
