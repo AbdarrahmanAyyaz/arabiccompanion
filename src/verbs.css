@@ -470,7 +470,8 @@
   opacity: 0.5;
 }
 .verb-not-applicable {
-  color: #9aa69d;
+  position: relative;
+  color: var(--muted);
 }
 .verb-practice-options {
   display: flex;

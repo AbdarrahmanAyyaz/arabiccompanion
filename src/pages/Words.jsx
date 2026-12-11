@@ -611,7 +611,7 @@ export function Words({
             placeholder="Search all saved words…"
           />
         </label>
-        <div className="filter-tabs" aria-label="Filter words">
+        <div className="filter-tabs" role="group" aria-label="Filter words">
           {[
             "All words",
             "My flashcards",

@@ -1,4 +1,4 @@
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { Arabic, Button } from "./ui.jsx";
 import { Icon } from "../icons.jsx";
 import {
@@ -20,6 +20,9 @@ const tenseNames = {
   imperative: "Command · الْأَمْر",
 };
 export function DailyPractice({ data, update, speak, onTalk }) {
+  const heading = useRef(null);
+  const moveFocus = useRef(false);
+  const recapId = useId();
   const steps = onTalk ? speakingSteps : forms;
   const saved = data.dailyPractice;
   const session = saved && validDailyPractice(saved) ? saved : null;
@@ -28,9 +31,21 @@ export function DailyPractice({ data, update, speak, onTalk }) {
   const result = session?.results[session.index];
   const complete = session?.index === forms.length;
   const recalled = session?.results.filter((item) => item.correct).length ?? 0;
+
+  useEffect(() => {
+    if (!moveFocus.current || !heading.current) return;
+    moveFocus.current = false;
+    heading.current.focus();
+  }, [session]);
+
+  function updateRound(change) {
+    moveFocus.current = true;
+    update(change);
+  }
+
   function start() {
     const identity = { id: crypto.randomUUID(), now: Date.now() };
-    update((state) => startDailyPractice(state, identity));
+    updateRound((state) => startDailyPractice(state, identity));
     setConfirmNew(false);
   }
   function handoff() {
@@ -103,12 +118,12 @@ export function DailyPractice({ data, update, speak, onTalk }) {
           {onTalk && (
             <span className="small-label">READY TO USE IT OUT LOUD</span>
           )}
-          <h3>
+          <h3 ref={heading} tabIndex={-1} aria-describedby={recapId}>
             {onTalk
               ? "Your words have somewhere to go."
               : "Daily practice complete"}
           </h3>
-          <p>
+          <p id={recapId}>
             You got {recalled} of {forms.length} checks correct.
             {onTalk && " Now use these forms in a short conversation."}
           </p>
@@ -176,7 +191,8 @@ export function DailyPractice({ data, update, speak, onTalk }) {
             task={task}
             result={result}
             sessionId={session.id}
-            update={update}
+            update={updateRound}
+            heading={heading}
             speak={speak}
             advanceLabel={
               task.mode === "imperative"
@@ -216,9 +232,20 @@ export function DailyPractice({ data, update, speak, onTalk }) {
     </section>
   );
 }
-function DailyTask({ task, result, sessionId, update, speak, advanceLabel }) {
+function DailyTask({
+  task,
+  result,
+  sessionId,
+  update,
+  heading,
+  speak,
+  advanceLabel,
+}) {
   const [input, setInput] = useState("");
   const inputId = useId();
+  const cueId = inputId + "-cue";
+  const answerId = inputId + "-answer";
+  const explanationId = inputId + "-explanation";
   function check(event) {
     event?.preventDefault();
     update((state) =>
@@ -235,7 +262,11 @@ function DailyTask({ task, result, sessionId, update, speak, advanceLabel }) {
       <span className="small-label">
         {task.kind === "pronoun" ? "FIND THE PERSON" : tenseNames[task.mode]}
       </span>
-      <h3>
+      <h3
+        ref={result ? undefined : heading}
+        tabIndex={-1}
+        aria-describedby={task.kind === "verb" ? cueId : undefined}
+      >
         {task.kind === "pronoun" ? (
           `How do you say “${task.pronoun.english}”?`
         ) : (
@@ -246,7 +277,7 @@ function DailyTask({ task, result, sessionId, update, speak, advanceLabel }) {
         )}
       </h3>
       {task.kind === "verb" && (
-        <p className="daily-task-cue">
+        <p className="daily-task-cue" id={cueId}>
           {task.pronoun.english} · Say the form aloud, then type it.
         </p>
       )}
@@ -304,9 +335,12 @@ function DailyTask({ task, result, sessionId, update, speak, advanceLabel }) {
       ) : (
         <div
           className={`daily-feedback ${result.correct ? "correct" : "revisit"}`}
-          role="status"
         >
-          <h4>
+          <h4
+            ref={heading}
+            tabIndex={-1}
+            aria-describedby={`${answerId} ${explanationId}`}
+          >
             {result.correct
               ? task.kind === "pronoun"
                 ? "That’s the pronoun."
@@ -316,7 +350,7 @@ function DailyTask({ task, result, sessionId, update, speak, advanceLabel }) {
                 : "A little adjustment."}
           </h4>
           <div>
-            <Arabic>{task.answer}</Arabic>
+            <Arabic id={answerId}>{task.answer}</Arabic>
             <button
               className="sound-button"
               type="button"
@@ -326,7 +360,7 @@ function DailyTask({ task, result, sessionId, update, speak, advanceLabel }) {
               <Icon name="sound" size={17} />
             </button>
           </div>
-          <p>
+          <p id={explanationId}>
             {task.kind === "pronoun"
               ? task.pronoun.english
               : result.correct

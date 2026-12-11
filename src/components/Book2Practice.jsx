@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { Arabic, Button } from "./ui.jsx";
 import { Icon } from "../icons.jsx";
 import { book2GrammarTopics } from "../book2-grammar-data.js";
@@ -59,6 +59,9 @@ function GrammarGuides({ showTranslations, initialTopic }) {
 }
 
 export function Book2Practice({ data, update, speak, initialTopic }) {
+  const heading = useRef(null);
+  const moveFocus = useRef(false);
+  const detailId = useId();
   const round = data.book2Practice ?? null;
   const [topicId, setTopicId] = useState(
     () => initialTopic || round?.topicId || "all",
@@ -77,14 +80,22 @@ export function Book2Practice({ data, update, speak, initialTopic }) {
   const feedback = task?.feedback;
   const active = Boolean(round && !summary?.completed);
 
+  useEffect(() => {
+    if (!moveFocus.current || !heading.current) return;
+    moveFocus.current = false;
+    heading.current.focus();
+  }, [round]);
+
   function start() {
     const identity = { topicId, id: crypto.randomUUID(), now: Date.now() };
+    moveFocus.current = true;
     setSelection(null);
     update((state) => startBook2Practice(state, identity));
   }
   function grade(skipped = false) {
     if (!task || feedback || (!skipped && !choiceId)) return;
     const request = { sessionId: round.id, taskId: task.id, choiceId, skipped };
+    moveFocus.current = true;
     update((state) => {
       if (
         state.book2Practice?.id !== round.id ||
@@ -97,6 +108,7 @@ export function Book2Practice({ data, update, speak, initialTopic }) {
   }
   function next() {
     if (!task || !feedback) return;
+    moveFocus.current = true;
     setSelection(null);
     update((state) =>
       state.book2Practice?.id === round.id &&
@@ -156,12 +168,14 @@ export function Book2Practice({ data, update, speak, initialTopic }) {
           </p>
         </div>
       ) : summary?.completed ? (
-        <div className="verb-session-complete" role="status">
+        <div className="verb-session-complete">
           <div className="verb-practice-icon">
             <Icon name="check" size={30} />
           </div>
-          <h2>A little more familiar.</h2>
-          <p>
+          <h2 ref={heading} tabIndex={-1} aria-describedby={detailId}>
+            A little more familiar.
+          </h2>
+          <p id={detailId}>
             {summary.correct} of {summary.total} correct. Your answers are
             saved, and missed patterns get priority in later rounds.
           </p>
@@ -194,9 +208,17 @@ export function Book2Practice({ data, update, speak, initialTopic }) {
             <span className="small-label">
               {topic?.lessonLabel ?? "FROM YOUR CLASS NOTES"}
             </span>
-            <h2>{task.prompt}</h2>
+            <h2
+              ref={feedback ? undefined : heading}
+              tabIndex={-1}
+              aria-describedby={task.arabic ? detailId + "-prompt" : undefined}
+            >
+              {task.prompt}
+            </h2>
             {task.arabic && (
-              <Arabic className="book2-sentence">{task.arabic}</Arabic>
+              <Arabic className="book2-sentence" id={detailId + "-prompt"}>
+                {task.arabic}
+              </Arabic>
             )}
             <div
               className="book2-options"
@@ -235,9 +257,10 @@ export function Book2Practice({ data, update, speak, initialTopic }) {
             ) : (
               <div
                 className={`verb-answer-feedback ${feedback.correct ? "correct" : "retry"}`}
-                role="status"
               >
-                <h3>{feedback.correct ? "That’s it." : "One to revisit."}</h3>
+                <h3 ref={heading} tabIndex={-1} aria-describedby={detailId}>
+                  {feedback.correct ? "That’s it." : "One to revisit."}
+                </h3>
                 <div className="book2-correct-answer">
                   <Arabic>{feedback.answer}</Arabic>
                   <button
@@ -252,7 +275,7 @@ export function Book2Practice({ data, update, speak, initialTopic }) {
                 {data.preferences.translations && feedback.translation && (
                   <p>{feedback.translation}</p>
                 )}
-                <p>{feedback.explanation}</p>
+                <p id={detailId}>{feedback.explanation}</p>
                 <Button type="button" onClick={next}>
                   {round.index + 1 === round.taskIds.length
                     ? "Finish review"

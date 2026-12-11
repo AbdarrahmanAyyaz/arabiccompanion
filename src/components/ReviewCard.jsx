@@ -20,7 +20,7 @@ export function ReviewCard({
   const titleId = useId();
   const prompt = useRef(null);
   const answer = useRef(null);
-  const previousWord = useRef(word.id);
+  const previousWord = useRef(null);
   const { root, rootMissing, rootSource } = word.study;
   const { vowels, translations } = preferences;
   const dictionaryForm = word.lemma !== word.arabic && word.lemma;

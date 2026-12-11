@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useId, useRef } from "react";
 import { Icon } from "../icons.jsx";
 
 export function Arabic({ children, className = "", ...props }) {
@@ -46,13 +46,21 @@ export function Completion({
   secondary,
   onSecondary,
 }) {
+  const heading = useRef(null);
+  const summaryId = useId();
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+
   return (
     <section className="completion">
       <div className="completion-icon">
         <Icon name="spark" size={40} />
       </div>
-      <h1>{title}</h1>
-      <p>{text}</p>
+      <h1 ref={heading} tabIndex={-1} aria-describedby={summaryId}>
+        {title}
+      </h1>
+      <p id={summaryId}>{text}</p>
       <Button onClick={onPrimary}>
         {primary}
         <Icon name="arrow" />

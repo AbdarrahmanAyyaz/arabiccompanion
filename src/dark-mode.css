@@ -2,6 +2,7 @@ html[data-theme="dark"] {
   color-scheme: dark;
   --ink: #e7eee8;
   --muted: #a9b6ad;
+  --focus-ring: #a3cda7;
   --line: #39463e;
   --sage: #2d3a30;
   --peach: #3d2f27;
@@ -211,11 +212,15 @@ html[data-theme="dark"]
     .verb-table-scroll,
     .verb-table caption,
     .verb-table tbody th,
+    .verb-study-section,
+    .verb-study-table-scroll,
     .verb-practice-start,
     .verb-session-complete,
     .verb-answer-card,
     .verb-answer-card input,
     .verb-answer-feedback,
+    .verbs-scope button,
+    .verbs-view button,
     .grammar-topics > button,
     .pronoun-group,
     .pronoun-reference-list article,
@@ -257,9 +262,20 @@ html[data-theme="dark"] .level-buttons button[aria-pressed="true"],
 html[data-theme="dark"] .grammar-topics > button[aria-pressed="true"],
 html[data-theme="dark"] .anam-avatar-option.is-selected,
 html[data-theme="dark"] .capture-modes button[aria-pressed="true"],
+html[data-theme="dark"] .verbs-scope button[aria-pressed="true"],
+html[data-theme="dark"] .verbs-view button[aria-pressed="true"],
 html[data-theme="dark"] .filter-tabs button[aria-pressed="true"] {
   background-color: var(--accent-soft);
   border-color: var(--accent-border);
+}
+
+html[data-theme="dark"] .verbs-scope button[aria-pressed="true"],
+html[data-theme="dark"] .verbs-view button[aria-pressed="true"] {
+  color: var(--accent-strong);
+}
+
+html[data-theme="dark"] .verb-usage-notes summary {
+  color: var(--accent);
 }
 
 html[data-theme="dark"] .progress-track > span {
@@ -568,11 +584,8 @@ html[data-theme="dark"] .live-control-circle.is-selected {
   background-color: #354238;
 }
 
-html[data-theme="dark"] .live-screen button:focus-visible,
-html[data-theme="dark"] .live-screen summary:focus-visible,
-html[data-theme="dark"] button:focus-visible,
-html[data-theme="dark"] a:focus-visible {
-  outline-color: #a3cda7;
+html[data-theme="dark"] .live-screen :is(button, summary):focus-visible {
+  outline-color: var(--focus-ring);
 }
 
 html[data-theme="dark"] .skip-link {

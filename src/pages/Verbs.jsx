@@ -384,11 +384,11 @@ export function Verbs({ data, update, speak, navigate, grammarTopic }) {
                                   <Icon name="sound" size={13} />
                                 </button>
                               ) : (
-                                <span
-                                  className="verb-not-applicable"
-                                  aria-label="Not applicable"
-                                >
-                                  —
+                                <span className="verb-not-applicable">
+                                  <span aria-hidden="true">—</span>
+                                  <span className="visually-hidden">
+                                    Not applicable
+                                  </span>
                                 </span>
                               )}
                             </td>

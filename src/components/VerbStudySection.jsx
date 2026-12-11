@@ -41,6 +41,7 @@ export function VerbStudySection({ data, update, speak, initialVerb }) {
   const answerField = useRef(null);
   const promptHeading = useRef(null);
   const nextButton = useRef(null);
+  const resultHeading = useRef(null);
   const [verbId, setVerbId] = useState(initialVerb || verbLessons[0].id);
   const [size, setSize] = useState("all");
   const [answerMode, setAnswerMode] = useState("type");
@@ -62,6 +63,10 @@ export function VerbStudySection({ data, update, speak, initialVerb }) {
         key.startsWith(verb.id + ":present:"),
     )
     .reduce((sum, [, item]) => sum + item.attempts, 0);
+
+  useEffect(() => {
+    if (complete) resultHeading.current?.focus();
+  }, [complete]);
 
   useEffect(() => {
     if (!prompt) return;
@@ -169,8 +174,14 @@ export function VerbStudySection({ data, update, speak, initialVerb }) {
         <>
           {complete && (
             <div className="verb-study-result">
-              <h3>Round complete</h3>
-              <p role="status">
+              <h3
+                ref={resultHeading}
+                tabIndex={-1}
+                aria-describedby={id + "-recap"}
+              >
+                Round complete
+              </h3>
+              <p id={id + "-recap"}>
                 You got {results.length - misses.length} of {results.length}{" "}
                 forms correct.
               </p>

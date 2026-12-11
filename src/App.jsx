@@ -520,14 +520,21 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     exportData: () => exportData(),
     resetData,
   };
-  const notification = toast && (
-    <div className="toast" role="status">
-      <Icon name="spark" size={18} />
-      {toast}
-      <button onClick={() => setToast("")} aria-label="Dismiss notification">
-        <Icon name="close" size={16} />
-      </button>
-    </div>
+  const notification = (
+    <>
+      <p className="visually-hidden" role="status">
+        {toast}
+      </p>
+      {toast && (
+        <div className="toast">
+          <Icon name="spark" size={18} />
+          <span aria-hidden="true">{toast}</span>
+          <button onClick={() => setToast("")} aria-label="Dismiss notification">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+      )}
+    </>
   );
   const crossTabWarning = tabConflict && (
     <aside className="storage-warning" role="alert">

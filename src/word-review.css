@@ -197,12 +197,9 @@
   white-space: normal;
 }
 
-@media (max-width: 700px), (max-width: 950px) and (pointer: coarse) {
+@media (max-width: 700px), (max-width: 1024px) and (pointer: coarse) {
   .word-review {
     padding-block-start: max(0.25rem, env(safe-area-inset-top, 0px));
-    padding-block-end: calc(
-      5rem + var(--netlify-badge-space, 0px) + env(safe-area-inset-bottom, 0px)
-    );
   }
 
   .word-review-actions {
