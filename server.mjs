@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { validateChat, previewReply } from "./tutor.mjs";
 import { getNotionExcerpts } from "./notion-context.mjs";
 import { readLocalWordStudy } from "./local-word-study.mjs";
+import { readLocalClassUpdate } from "./local-class-update.mjs";
 import {
   getLiveConfig,
   getLiveStatus,
@@ -532,6 +533,8 @@ const server = http.createServer(async (req, res) => {
         const study = await readLocalWordStudy(privateData);
         return json(res, 200, { version: 1, entries: study.index });
       }
+      if (url.pathname === "/api/study/class-update" && req.method === "GET")
+        return json(res, 200, await readLocalClassUpdate(privateData));
       if (
         url.pathname === "/api/vocabulary/notion-snapshot" &&
         req.method === "GET"

@@ -2,20 +2,21 @@ import React, { useEffect, useState } from "react";
 import { selectPracticeWords } from "../content.js";
 import { PageTitle, Button } from "../components/ui.jsx";
 import { Icon } from "../icons.jsx";
+import { Book3Dialogues } from "../components/Book3Dialogues.jsx";
 import { DailyPractice } from "../components/DailyPractice.jsx";
 import { ReviewLength } from "../components/ReviewLength.jsx";
 import { VerbStudySection } from "../components/VerbStudySection.jsx";
 import { matchesWordStudy } from "../word-organization.js";
 import { reviewCardCount, wordReviewInProgress } from "../word-review.js";
 
-function focusVerbStudy() {
-  const section = document.getElementById("verb-study");
+function focusStudySection(id) {
+  const section = document.getElementById(id);
   section?.scrollIntoView({ block: "start" });
   section?.focus({ preventScroll: true });
 }
 
 export function Practice(props) {
-  const { requestedVerb, consumeVerbRequest } = props;
+  const { requestedVerb, consumeVerbRequest, book3Readings } = props;
   const previousRound =
     props.data.wordReview?.origin === "practice" ? props.data.wordReview : null;
   const [book, setBook] = useState(previousRound?.scope.group ?? "all");
@@ -23,7 +24,7 @@ export function Practice(props) {
   useEffect(() => {
     if (!requestedVerb) return;
     const frame = requestAnimationFrame(() => {
-      focusVerbStudy();
+      focusStudySection("verb-study");
       consumeVerbRequest();
     });
     return () => cancelAnimationFrame(frame);
@@ -33,6 +34,12 @@ export function Practice(props) {
       !word.study.archived && matchesWordStudy(word.study, { group: book }),
   ).length;
   const count = reviewCardCount(limit, available);
+  const showClassList =
+    book === "course" ||
+    props.data.words.some(
+      ({ study }) =>
+        !study.archived && matchesWordStudy(study, { group: "course" }),
+    );
   const resuming = wordReviewInProgress(props.data.wordReview);
   const startReview = () =>
     props.startWordReview({ scope: { group: book }, limit });
@@ -51,7 +58,9 @@ export function Practice(props) {
         title="Practice today."
         description="Practice verb forms, review your flashcards, or work on a class grammar pattern."
       >
-        <Button onClick={focusVerbStudy}>Practice verb conjugations</Button>
+        <Button onClick={() => focusStudySection("verb-study")}>
+          Practice verb conjugations
+        </Button>
         <Button
           variant="secondary"
           disabled={!resuming && props.studyLoading}
@@ -68,6 +77,14 @@ export function Practice(props) {
             ? "Continue Book 2 grammar"
             : "Book 2 grammar review"}
         </Button>
+        {!!book3Readings?.length && (
+          <Button
+            variant="secondary"
+            onClick={() => focusStudySection("book3-readings")}
+          >
+            Read Book 3
+          </Button>
+        )}
       </PageTitle>
       <section
         className="daily-library-plan"
@@ -89,6 +106,7 @@ export function Practice(props) {
             <option value="all">Mixed · all my flashcards</option>
             <option value="book1">Book 1 flashcards</option>
             <option value="book2">Book 2 flashcards</option>
+            {showClassList && <option value="course">Class word list</option>}
           </select>
           <ReviewLength
             value={limit}
@@ -120,6 +138,11 @@ export function Practice(props) {
           </button>
         )}
       </section>
+      <Book3Dialogues
+        readings={book3Readings}
+        speak={props.speak}
+        preferences={props.data.preferences}
+      />
       <VerbStudySection
         initialVerb={requestedVerb}
         data={props.data}

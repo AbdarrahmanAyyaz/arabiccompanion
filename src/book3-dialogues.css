@@ -1,0 +1,106 @@
+.book3-readings {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+  scroll-margin-block-start: 1rem;
+}
+
+.book3-source,
+.book3-english {
+  color: var(--muted);
+}
+
+.book3-reading {
+  min-width: 0;
+  padding-inline: clamp(0.75rem, 3vw, 1.375rem);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background-color: var(--surface, #fffefa);
+}
+
+html[data-theme="dark"] .book3-reading {
+  background-color: var(--surface, #1d2420);
+}
+
+.book3-reading summary {
+  min-height: 44px;
+  padding-block: 0.625rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+
+.book3-reading-content {
+  padding-block: 0.5rem 1.25rem;
+}
+
+.book3-reading-content h3 {
+  margin-block: 1.5rem 0.5rem;
+  font-size: 1.25rem;
+}
+
+.book3-turns {
+  display: grid;
+  gap: 0.875rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.book3-turns li + li {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 0.875rem;
+}
+
+.book3-speaker {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.book3-listen-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.book3-readings .sound-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.book3-paragraph {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.25rem, 2.8vw, 1.625rem);
+  line-height: 1.8;
+}
+
+.book3-english {
+  margin-block-start: 0.25rem;
+}
+
+.book3-questions {
+  margin-block-start: 0.5rem;
+}
+
+.book3-questions details {
+  border-block-start: 1px solid var(--line);
+}
+
+.book3-questions .book3-paragraph {
+  padding: 0.25rem 0.75rem 0.75rem;
+}
+
+.book3-examples {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  line-height: 1.65;
+}
+
+.book3-examples [dir="rtl"] {
+  margin-inline-start: 1.25rem;
+}

@@ -15,11 +15,12 @@ import {
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const directory = path.join(root, "data/private");
-const { snapshot, index } = await readLocalWordStudy(directory);
-const readJson = async (name) =>
-  JSON.parse(await readFile(path.join(directory, name), "utf8"));
-const notion = snapshot ?? (await readJson("notion-vocabulary-snapshot.json"));
-const course = await readJson("silsilat-vocabulary-import.json");
+const { snapshot, index, course } = await readLocalWordStudy(directory);
+const notion =
+  snapshot ??
+  JSON.parse(
+    await readFile(path.join(directory, "notion-vocabulary-snapshot.json"), "utf8"),
+  );
 const starters = new Map(
   createCatalog().entries.map((entry) => [exactSenseKey(entry), entry.id]),
 );

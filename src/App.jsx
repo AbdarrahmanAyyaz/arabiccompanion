@@ -11,6 +11,10 @@ import { Icon } from "./icons.jsx";
 import { defaults, loadStateResult, recoverState } from "./storage.js";
 import { persistStateIfCurrent, readStorageEvent } from "./storage-sync.js";
 import { getSelectedCollection, getWords } from "./content.js";
+import {
+  mergeClassVocabulary,
+  withClassVocabularyPlacements,
+} from "./class-vocabulary-update.js";
 import { Brand } from "./components/ui.jsx";
 import { Lesson } from "./pages/Lesson.jsx";
 import { Practice } from "./pages/Practice.jsx";
@@ -77,6 +81,19 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
   const [grammarTopic, setGrammarTopic] = useState("");
   const [requestedVerb, setRequestedVerb] = useState("");
   const [studyIndex, setStudyIndex] = useState(studentStudyIndex);
+  const [classUpdate, setClassUpdate] = useState(null);
+  const localClass =
+    !studentBuild && account.mode === "local" ? classUpdate : null;
+  const scopedStudyIndex = useMemo(
+    () =>
+      withClassVocabularyPlacements(
+        studyIndex,
+        data.entries,
+        data.collections,
+        localClass?.vocabulary,
+      ),
+    [studyIndex, data.entries, data.collections, localClass],
+  );
   const hasClassWords = useMemo(
     () =>
       !studentBuild &&
@@ -360,16 +377,35 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
     setData(next);
     return true;
   }, []);
+  useEffect(() => {
+    if (studentBuild || account.mode !== "local") return;
+    const controller = new AbortController();
+    apiFetch("/api/study/class-update", {
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]),
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (controller.signal.aborted || payload?.version !== 1) return;
+        const current = dataRef.current;
+        const patch = mergeClassVocabulary(current, payload.vocabulary);
+        if (patch) update(patch, current);
+        setClassUpdate(payload);
+      })
+      .catch(() => {
+        // Older local servers and absent captures leave the base library usable.
+      });
+    return () => controller.abort();
+  }, [account.mode, update]);
   const startWordReview = useCallback(
     (options) => {
       const wordReview = createWordReview(
-        { ...dataRef.current, studyIndex },
+        { ...dataRef.current, studyIndex: scopedStudyIndex },
         options,
       );
       update({ wordReview });
       navigate("review");
     },
-    [navigate, studyIndex, update],
+    [navigate, scopedStudyIndex, update],
   );
   useEffect(() => {
     if (view === "review" && !data.wordReview && !studyLoading)
@@ -479,11 +515,12 @@ export function App({ store, initialBoot, account = { mode: "local" } }) {
   }
   const collection = getSelectedCollection(data);
   const viewData = useMemo(() => {
-    const view = { ...data, studyIndex };
+    const view = { ...data, studyIndex: scopedStudyIndex };
     return { ...view, words: getWords(view, { all: true }) };
-  }, [data, studyIndex]);
+  }, [data, scopedStudyIndex]);
   const props = {
     data: viewData,
+    book3Readings: localClass?.book3?.items,
     accountSync,
     update,
     navigate,

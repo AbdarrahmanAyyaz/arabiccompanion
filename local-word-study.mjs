@@ -1,5 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { parseClassVocabularyUpdate } from "./local-class-update.mjs";
 import { parseNotionVocabulary } from "./notion-vocabulary.mjs";
 import {
   distinctPlacements,
@@ -14,6 +15,7 @@ const sourceNames = [
   "notion-vocabulary-source.md",
   "notion-vocabulary-source.json",
   "silsilat-vocabulary-import.json",
+  "silsilat-vocabulary-update.json",
 ];
 const coursePlacement = (entry) => ({ group: "course", topic: entry.category });
 const ordered = (placements) =>
@@ -85,7 +87,13 @@ function buildIndex(current, previous, course) {
     const key = exactSenseKey(entry);
     const sameSense =
       currentBySense.get(key) === entry ? courseBySense.get(key) : null;
-    const placements = ordered(entry.placements);
+    const archived =
+      entry.placements.length > 0 &&
+      entry.placements.every(({ group }) => group === "archive");
+    const placements = ordered([
+      ...entry.placements,
+      ...(!archived && sameSense ? [coursePlacement(sameSense)] : []),
+    ]);
     index.set(entry.id, {
       id: entry.id,
       key,
@@ -100,10 +108,17 @@ function buildIndex(current, previous, course) {
     const placements = (match?.placements ?? []).filter(
       ({ group }) => group !== "archive",
     );
+    const root = recordedRoot(entry.root);
+    const type = normalizeWordType(entry.partOfSpeech);
     index.set(entry.id, {
       id: entry.id,
       key,
-      ...(match ? studyFields(match, entry) : {}),
+      ...(match
+        ? studyFields(match, entry)
+        : {
+            ...(root ? { root, rootSource: "Class word list" } : {}),
+            ...(type ? { type } : {}),
+          }),
       placements: ordered([...placements, coursePlacement(entry)]),
     });
   }
@@ -128,7 +143,7 @@ export async function readLocalWordStudy(directory) {
   );
   const key = JSON.stringify([directory, signatures]);
   if (cached?.key === key) return cached.result;
-  const [freshMd, freshJson, previousMd, previousJson, courseJson] =
+  const [freshMd, freshJson, previousMd, previousJson, courseJson, updateJson] =
     await Promise.all(
       files.map((file, index) =>
         signatures[index] ? readFile(file, "utf8") : null,
@@ -142,12 +157,14 @@ export async function readLocalWordStudy(directory) {
       : null;
   const fresh = parse(freshMd, freshJson);
   const previous = parse(previousMd, previousJson);
-  const course = courseJson ? JSON.parse(courseJson).entries : [];
+  const course =
+    parseClassVocabularyUpdate(updateJson) ??
+    (courseJson ? JSON.parse(courseJson) : null);
   const current = fresh ?? previous;
   const index = buildIndex(
     current?.studyEvidence ?? [],
     fresh ? (previous?.studyEvidence ?? []) : [],
-    Array.isArray(course) ? course : [],
+    Array.isArray(course?.entries) ? course.entries : [],
   );
   const snapshot = fresh?.payload;
   if (snapshot) {
@@ -175,7 +192,7 @@ export async function readLocalWordStudy(directory) {
       ...retained,
     ];
   }
-  const result = { index, snapshot };
+  const result = { index, snapshot, course };
   cached = { key, result };
   return result;
 }
